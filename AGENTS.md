@@ -21,6 +21,6 @@ Every project in **AI Game Studio** (`01_rl_raycast_arena`, `02_goap_tactical_sq
 5. **Interactive Learning & Telemetry Notebook (`notebooks/<project>_guide.ipynb`)**:
    - Every project must include a pre-executed Jupyter Notebook in `notebooks/` containing intuitive Markdown + LaTeX explanations, sensor/state visualizations, multi-panel progression/benchmark charts (`matplotlib`), and Stage 1–4 behavior comparisons importing from `src/` (or loading C++ telemetry CSVs) without duplicating engine code.
 
-6. **Automated Compliance Gate & Atomic Git Commits**:
+6. **Automated Compliance Gate & User-Controlled Atomic Git Commits**:
    - Every project's test suite must automatically verify the `<= 250` line limit and zero-inline-comment rule.
-   - Commit changes in logical, separate conventional commits (`feat`, `test`, `docs`, `chore`) rather than monolithic dumps.
+   - **Never run `git commit` automatically**: The AI assistant must never execute git commit directly. Instead, when changes are ready, provide the user with the exact, modular `git add <files>` and conventional `git commit -m "..."` commands separated by component/layer so the user can review diffs and commit each piece themselves.

@@ -101,7 +101,7 @@ Every project ships a pre-executed Jupyter Notebook (`notebooks/<project>_guide.
 
 ---
 
-## 6. Automated Standards Gate & Atomic Commits
+## 6. Automated Standards Gate & User-Controlled Atomic Commits
 
 * Every project includes an automated test verifying `<= 250` lines per file, zero inline comments, and strict import isolation.
-* All repository updates are recorded as atomic, layer-scoped conventional commits.
+* **Strict AI Commit Policy**: The AI assistant never runs `git commit` directly. Whenever work is complete or tested, the assistant presents clean, modular `git add <files>` and `git commit -m "..."` commands grouped by layer (`feat`, `test`, `docs`, `chore`), allowing the developer to inspect each diff and commit it personally.
