@@ -1,47 +1,86 @@
-# 03 — AlphaZero-Lite Quoridor (MCTS & Self-Play RL)
+# 03 — AlphaZero-Lite Quoridor (Self-Play and Tree Search)
 
-An adversarial strategy AI built in **Python & PyTorch** that masters **Quoridor**—a high-branching pawn-and-wall maze board game—using **Monte Carlo Tree Search (PUCT)** guided by a **Dual-Head Policy & Value Neural Network** trained exclusively via **AI-vs-AI Self-Play**.
+Quoridor is a race: walk your pawn to the far side, or place a wall to make the other player's route longer. This AI was given the rules and nothing else. It became strong by playing 28,000 games against itself.
 
----
+![The trained AI playing Quoridor while its search results light up on the board](../docs/media/03_quoridor.gif)
 
-## AI & Machine Learning Concepts
-
-* **High-Branching Graph Game Mechanics**:
-  * Players either advance their pawn or place horizontal/vertical walls to lengthen the opponent's shortest path—subject to a global **graph-reachability invariant** (walls may never completely seal off a player's goal row, verified via fast Breadth-First Search).
-* **AlphaZero-Style PUCT Monte Carlo Tree Search**:
-  * Balances exploitation $Q(s, a)$ with neural-prior-guided exploration $U(s, a) = c_{\text{puct}} \cdot P(s, a) \frac{\sqrt{\sum_b N(s, b)}}{1 + N(s, a)}$.
-  * Eliminates random rollouts by evaluating leaf states directly with the Value head $v_\theta(s) \in [-1, 1]$ and masking illegal moves before normalizing Policy priors $p_\theta(s)$.
-* **Automated Self-Play & Arena Gating**:
-  * Generates training trajectories via temperature-controlled self-play, trains $(\mathbf{p}_\theta, v_\theta)$ on `(state, mcts_visit_distribution, match_outcome)` tuples, and promotes candidate checkpoints only when they defeat the reigning champion above a win-rate threshold.
+**[Play against it in the browser](https://tedxpro.github.io/AI-Game-Studio/quoridor.html)**
 
 ---
 
-## Planned Modular Architecture (All Files <= 250 LOC)
+## Results
+
+Every player met every other in 200 games, from 100 random openings played from both sides:
+
+| Player | Elo rating | Champion's score against it |
+| :--- | :-: | :-: |
+| **Stage 4: champion** | **1254** | |
+| Hand-written bot, 4 moves ahead | 1170 | **64.0%** (95% interval 57–70%) |
+| Hand-written bot, 3 moves ahead | 1115 | **70.0%** (63–76%) |
+| Hand-written bot, 2 moves ahead | 1016 | **76.5%** (70–82%) |
+| Hand-written bot, 1 move ahead | 972 | **83.5%** (78–88%) |
+| Stage 3: skilled, after 12 of 100 rounds | 885 | **91.2%** (86–94%) |
+| Stage 2: novice, after 4 rounds | 626 | **97.2%** (94–99%) |
+| Stage 1: untrained | 58 | **99.8%** (98–100%) |
+| Random moves | 0 | **100.0%** (98–100%) |
+
+* **It is the strongest player of the tournament, but not unbeatable.** Many openings are already decided when the champion takes over: it won 89% of the games from openings that it judged clearly winning and 29% from clearly losing ones.
+* **The network alone nearly keeps up with three moves of look-ahead:** 45% without any search, 71% with 200 simulations per move.
+* **It found out that moving second is a big advantage.** In the last ten rounds of training, the first player won only 9% of the games.
+
+The [**notebook**](./notebooks/03_alphazero_guide.ipynb) shows the training curves, every pairing, how much comes from the network and how much from the search, and the limits.
+
+---
+
+## Quick Start
+
+```bash
+cd 03_alphazero_quoridor
+pip install -r requirements.txt
+
+# 1. Play against the champion
+python -m src.main
+
+# 2. Watch it play against a hand-written bot
+python -m src.main --watch
+
+# 3. Run the tests
+python -m pytest
+
+# 4. Repeat the tournament (about 15 minutes)
+python -m src.benchmark
+
+# 5. Train from zero in a separate folder (about 3 hours); --resume continues an interrupted run
+python -m src.main --headless --checkpoints my_training
+```
+
+| Key | Effect |
+| :-: | :--- |
+| Mouse | Move the pawn or place a wall |
+| `1`–`4` | Switch the AI between untrained, novice, skilled and champion |
+| `T` | Show or hide what the search is thinking |
+| `O` / `S` | Change the opponent / swap sides |
+| `Space` / `Esc` | New game / quit |
+
+---
+
+## How It Works
+
+* **The board** ([`board.py`](./src/sim/board.py), [`graph_path.py`](./src/sim/graph_path.py)): 5×5 cells and three walls per player, stored as bit masks. A flood fill makes sure that no wall ever cuts a player off. The tests compare the engine with a second, deliberately simple version of the rules.
+* **The network** ([`policy_value_net.py`](./src/ai/policy_value_net.py)): three residual blocks with 48 channels. It answers two questions about a position: which moves look promising, and who will win?
+* **The search** ([`mcts.py`](./src/ai/mcts.py)): a Monte Carlo tree search follows promising moves and lets the network judge the positions it reaches. There are no random playouts and no hand-written hints.
+* **Self-play** ([`self_play.py`](./src/ai/self_play.py), [`trainer.py`](./src/ai/trainer.py)): the network learns to predict what the search found and who won. A new version only replaces the champion if it scores at least 55% against it.
+* **Interruptions are fine** ([`progress.py`](./src/ai/progress.py)): the complete training state is saved after every round.
 
 ```text
 03_alphazero_quoridor/
-├── checkpoints/                # Milestone & Champion self-play weights (.pt) + history (.json)
-├── notebooks/
-│   └── 03_alphazero_guide.ipynb # Interactive PUCT math, policy heatmaps & Elo progression
-├── requirements.txt            # Python dependencies
-└── src/
-    ├── sim/
-    │   ├── graph_path.py       # Fast BFS shortest-path & legal wall-placement reachability check
-    │   └── quoridor_env.py     # Canonical board state, legal action masks, and tensor encoding
-    ├── ai/
-    │   ├── policy_value_net.py # Dual-head PyTorch CNN (Policy logits + scalar Value head)
-    │   ├── mcts.py             # PUCT search tree with legal-action masking & Dirichlet noise
-    │   └── self_play.py        # Self-play trajectory generator, training loop & arena gating
-    ├── view/
-    │   └── board_view.py       # Minimal Pygame-CE board, wall preview & live MCTS win-rate bar
-    └── main.py                 # Train via self-play, watch AI-vs-AI, or challenge the Champion AI
+├── src/
+│   ├── sim/            # Board, rules, wall checks and network input
+│   ├── ai/             # Network, search, self-play, training and hand-written bots
+│   ├── view/           # Board window
+│   ├── benchmark.py    # Tournament between all stages and bots
+│   └── main.py         # Play, watch or train
+├── checkpoints/        # Four stages, training log and tournament results
+├── tests/              # Rules, search, learning and code standards
+└── notebooks/          # Pre-executed guide
 ```
-
----
-
-## Learning Roadmap
-
-1. **Step 1 — Quoridor Rules & Graph Reachability (`sim/`)**: Encode board state, jump mechanics, legal action bitmasks, and BFS wall legality checks (starting on a fast 5x5 / 7x7 board for rapid laptop training, scalable to 9x9).
-2. **Step 2 — Pure MCTS Baseline (`ai/mcts.py`)**: Build and verify the PUCT search tree against shortest-path heuristic bots.
-3. **Step 3 — Dual-Head Neural Network (`ai/policy_value_net.py`)**: Construct the multi-channel spatial tensor encoder and Policy-Value CNN in PyTorch.
-4. **Step 4 — Self-Play Loop, `[1]`–`[4]` Generation Hotkeys & Notebook (`ai/self_play.py`, `view/board_view.py`, `notebooks/`)**: Train generations via self-play, toggle `[1]`–`[4]` self-play milestones live in the board viewer, and plot win-rate/Elo curves in the companion notebook.
