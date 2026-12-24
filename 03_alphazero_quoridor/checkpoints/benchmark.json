@@ -1,0 +1,572 @@
+{
+  "openings": 100,
+  "games_per_pairing": 200,
+  "simulations": 100,
+  "seed": 70000,
+  "elo": {
+    "Random moves": 0.0,
+    "Hand-written bot, 1 move ahead": 972.5,
+    "Hand-written bot, 2 moves ahead": 1015.9,
+    "Hand-written bot, 3 moves ahead": 1114.6,
+    "Hand-written bot, 4 moves ahead": 1170.1,
+    "Stage 1": 57.9,
+    "Stage 2": 625.8,
+    "Stage 3": 885.0,
+    "Stage 4": 1254.4
+  },
+  "pairings": [
+    {
+      "player": "Random moves",
+      "opponent": "Hand-written bot, 1 move ahead",
+      "wins": 0,
+      "losses": 200,
+      "draws": 0,
+      "score": 0.0,
+      "interval": [
+        0.0,
+        0.0188
+      ]
+    },
+    {
+      "player": "Random moves",
+      "opponent": "Hand-written bot, 2 moves ahead",
+      "wins": 0,
+      "losses": 200,
+      "draws": 0,
+      "score": 0.0,
+      "interval": [
+        0.0,
+        0.0188
+      ]
+    },
+    {
+      "player": "Random moves",
+      "opponent": "Hand-written bot, 3 moves ahead",
+      "wins": 0,
+      "losses": 200,
+      "draws": 0,
+      "score": 0.0,
+      "interval": [
+        0.0,
+        0.0188
+      ]
+    },
+    {
+      "player": "Random moves",
+      "opponent": "Hand-written bot, 4 moves ahead",
+      "wins": 0,
+      "losses": 200,
+      "draws": 0,
+      "score": 0.0,
+      "interval": [
+        0.0,
+        0.0188
+      ]
+    },
+    {
+      "player": "Random moves",
+      "opponent": "Stage 1",
+      "wins": 36,
+      "losses": 68,
+      "draws": 96,
+      "score": 0.42,
+      "interval": [
+        0.3537,
+        0.4893
+      ]
+    },
+    {
+      "player": "Random moves",
+      "opponent": "Stage 2",
+      "wins": 1,
+      "losses": 193,
+      "draws": 6,
+      "score": 0.02,
+      "interval": [
+        0.0078,
+        0.0503
+      ]
+    },
+    {
+      "player": "Random moves",
+      "opponent": "Stage 3",
+      "wins": 0,
+      "losses": 199,
+      "draws": 1,
+      "score": 0.0025,
+      "interval": [
+        0.0003,
+        0.0235
+      ]
+    },
+    {
+      "player": "Random moves",
+      "opponent": "Stage 4",
+      "wins": 0,
+      "losses": 200,
+      "draws": 0,
+      "score": 0.0,
+      "interval": [
+        0.0,
+        0.0188
+      ]
+    },
+    {
+      "player": "Hand-written bot, 1 move ahead",
+      "opponent": "Hand-written bot, 2 moves ahead",
+      "wins": 83,
+      "losses": 117,
+      "draws": 0,
+      "score": 0.415,
+      "interval": [
+        0.3489,
+        0.4843
+      ]
+    },
+    {
+      "player": "Hand-written bot, 1 move ahead",
+      "opponent": "Hand-written bot, 3 moves ahead",
+      "wins": 52,
+      "losses": 148,
+      "draws": 0,
+      "score": 0.26,
+      "interval": [
+        0.2041,
+        0.3249
+      ]
+    },
+    {
+      "player": "Hand-written bot, 1 move ahead",
+      "opponent": "Hand-written bot, 4 moves ahead",
+      "wins": 51,
+      "losses": 149,
+      "draws": 0,
+      "score": 0.255,
+      "interval": [
+        0.1996,
+        0.3196
+      ]
+    },
+    {
+      "player": "Hand-written bot, 1 move ahead",
+      "opponent": "Stage 1",
+      "wins": 198,
+      "losses": 2,
+      "draws": 0,
+      "score": 0.99,
+      "interval": [
+        0.9643,
+        0.9973
+      ]
+    },
+    {
+      "player": "Hand-written bot, 1 move ahead",
+      "opponent": "Stage 2",
+      "wins": 183,
+      "losses": 17,
+      "draws": 0,
+      "score": 0.915,
+      "interval": [
+        0.8681,
+        0.9463
+      ]
+    },
+    {
+      "player": "Hand-written bot, 1 move ahead",
+      "opponent": "Stage 3",
+      "wins": 130,
+      "losses": 70,
+      "draws": 0,
+      "score": 0.65,
+      "interval": [
+        0.5816,
+        0.7127
+      ]
+    },
+    {
+      "player": "Hand-written bot, 1 move ahead",
+      "opponent": "Stage 4",
+      "wins": 33,
+      "losses": 167,
+      "draws": 0,
+      "score": 0.165,
+      "interval": [
+        0.12,
+        0.2227
+      ]
+    },
+    {
+      "player": "Hand-written bot, 2 moves ahead",
+      "opponent": "Hand-written bot, 3 moves ahead",
+      "wins": 68,
+      "losses": 132,
+      "draws": 0,
+      "score": 0.34,
+      "interval": [
+        0.2779,
+        0.4081
+      ]
+    },
+    {
+      "player": "Hand-written bot, 2 moves ahead",
+      "opponent": "Hand-written bot, 4 moves ahead",
+      "wins": 52,
+      "losses": 148,
+      "draws": 0,
+      "score": 0.26,
+      "interval": [
+        0.2041,
+        0.3249
+      ]
+    },
+    {
+      "player": "Hand-written bot, 2 moves ahead",
+      "opponent": "Stage 1",
+      "wins": 200,
+      "losses": 0,
+      "draws": 0,
+      "score": 1.0,
+      "interval": [
+        0.9812,
+        1.0
+      ]
+    },
+    {
+      "player": "Hand-written bot, 2 moves ahead",
+      "opponent": "Stage 2",
+      "wins": 182,
+      "losses": 18,
+      "draws": 0,
+      "score": 0.91,
+      "interval": [
+        0.8622,
+        0.9423
+      ]
+    },
+    {
+      "player": "Hand-written bot, 2 moves ahead",
+      "opponent": "Stage 3",
+      "wins": 134,
+      "losses": 66,
+      "draws": 0,
+      "score": 0.67,
+      "interval": [
+        0.6022,
+        0.7314
+      ]
+    },
+    {
+      "player": "Hand-written bot, 2 moves ahead",
+      "opponent": "Stage 4",
+      "wins": 47,
+      "losses": 153,
+      "draws": 0,
+      "score": 0.235,
+      "interval": [
+        0.1816,
+        0.2984
+      ]
+    },
+    {
+      "player": "Hand-written bot, 3 moves ahead",
+      "opponent": "Hand-written bot, 4 moves ahead",
+      "wins": 79,
+      "losses": 121,
+      "draws": 0,
+      "score": 0.395,
+      "interval": [
+        0.3298,
+        0.4641
+      ]
+    },
+    {
+      "player": "Hand-written bot, 3 moves ahead",
+      "opponent": "Stage 1",
+      "wins": 200,
+      "losses": 0,
+      "draws": 0,
+      "score": 1.0,
+      "interval": [
+        0.9812,
+        1.0
+      ]
+    },
+    {
+      "player": "Hand-written bot, 3 moves ahead",
+      "opponent": "Stage 2",
+      "wins": 183,
+      "losses": 17,
+      "draws": 0,
+      "score": 0.915,
+      "interval": [
+        0.8681,
+        0.9463
+      ]
+    },
+    {
+      "player": "Hand-written bot, 3 moves ahead",
+      "opponent": "Stage 3",
+      "wins": 158,
+      "losses": 42,
+      "draws": 0,
+      "score": 0.79,
+      "interval": [
+        0.7284,
+        0.8407
+      ]
+    },
+    {
+      "player": "Hand-written bot, 3 moves ahead",
+      "opponent": "Stage 4",
+      "wins": 60,
+      "losses": 140,
+      "draws": 0,
+      "score": 0.3,
+      "interval": [
+        0.2407,
+        0.3668
+      ]
+    },
+    {
+      "player": "Hand-written bot, 4 moves ahead",
+      "opponent": "Stage 1",
+      "wins": 200,
+      "losses": 0,
+      "draws": 0,
+      "score": 1.0,
+      "interval": [
+        0.9812,
+        1.0
+      ]
+    },
+    {
+      "player": "Hand-written bot, 4 moves ahead",
+      "opponent": "Stage 2",
+      "wins": 192,
+      "losses": 8,
+      "draws": 0,
+      "score": 0.96,
+      "interval": [
+        0.9231,
+        0.9796
+      ]
+    },
+    {
+      "player": "Hand-written bot, 4 moves ahead",
+      "opponent": "Stage 3",
+      "wins": 164,
+      "losses": 36,
+      "draws": 0,
+      "score": 0.82,
+      "interval": [
+        0.7609,
+        0.8671
+      ]
+    },
+    {
+      "player": "Hand-written bot, 4 moves ahead",
+      "opponent": "Stage 4",
+      "wins": 72,
+      "losses": 128,
+      "draws": 0,
+      "score": 0.36,
+      "interval": [
+        0.2967,
+        0.4286
+      ]
+    },
+    {
+      "player": "Stage 1",
+      "opponent": "Stage 2",
+      "wins": 2,
+      "losses": 194,
+      "draws": 4,
+      "score": 0.02,
+      "interval": [
+        0.0078,
+        0.0503
+      ]
+    },
+    {
+      "player": "Stage 1",
+      "opponent": "Stage 3",
+      "wins": 2,
+      "losses": 197,
+      "draws": 1,
+      "score": 0.0125,
+      "interval": [
+        0.0039,
+        0.0395
+      ]
+    },
+    {
+      "player": "Stage 1",
+      "opponent": "Stage 4",
+      "wins": 0,
+      "losses": 199,
+      "draws": 1,
+      "score": 0.0025,
+      "interval": [
+        0.0003,
+        0.0235
+      ]
+    },
+    {
+      "player": "Stage 2",
+      "opponent": "Stage 3",
+      "wins": 32,
+      "losses": 166,
+      "draws": 2,
+      "score": 0.165,
+      "interval": [
+        0.12,
+        0.2227
+      ]
+    },
+    {
+      "player": "Stage 2",
+      "opponent": "Stage 4",
+      "wins": 5,
+      "losses": 194,
+      "draws": 1,
+      "score": 0.0275,
+      "interval": [
+        0.0123,
+        0.0606
+      ]
+    },
+    {
+      "player": "Stage 3",
+      "opponent": "Stage 4",
+      "wins": 17,
+      "losses": 182,
+      "draws": 1,
+      "score": 0.0875,
+      "interval": [
+        0.0557,
+        0.1348
+      ]
+    }
+  ],
+  "search_effort": [
+    {
+      "simulations": 0,
+      "player": "Stage 4",
+      "opponent": "Hand-written bot, 3 moves ahead",
+      "wins": 90,
+      "losses": 110,
+      "draws": 0,
+      "score": 0.45,
+      "interval": [
+        0.3826,
+        0.5192
+      ]
+    },
+    {
+      "simulations": 10,
+      "player": "Stage 4",
+      "opponent": "Hand-written bot, 3 moves ahead",
+      "wins": 110,
+      "losses": 90,
+      "draws": 0,
+      "score": 0.55,
+      "interval": [
+        0.4808,
+        0.6174
+      ]
+    },
+    {
+      "simulations": 25,
+      "player": "Stage 4",
+      "opponent": "Hand-written bot, 3 moves ahead",
+      "wins": 122,
+      "losses": 78,
+      "draws": 0,
+      "score": 0.61,
+      "interval": [
+        0.5409,
+        0.6749
+      ]
+    },
+    {
+      "simulations": 50,
+      "player": "Stage 4",
+      "opponent": "Hand-written bot, 3 moves ahead",
+      "wins": 127,
+      "losses": 73,
+      "draws": 0,
+      "score": 0.635,
+      "interval": [
+        0.5663,
+        0.6986
+      ]
+    },
+    {
+      "simulations": 100,
+      "player": "Stage 4",
+      "opponent": "Hand-written bot, 3 moves ahead",
+      "wins": 137,
+      "losses": 63,
+      "draws": 0,
+      "score": 0.685,
+      "interval": [
+        0.6176,
+        0.7454
+      ]
+    },
+    {
+      "simulations": 200,
+      "player": "Stage 4",
+      "opponent": "Hand-written bot, 3 moves ahead",
+      "wins": 142,
+      "losses": 58,
+      "draws": 0,
+      "score": 0.71,
+      "interval": [
+        0.6436,
+        0.7685
+      ]
+    }
+  ],
+  "opening_balance": [
+    {
+      "judged": "losing",
+      "player": "Stage 4",
+      "opponent": "Hand-written bot, 4 moves ahead",
+      "wins": 19,
+      "losses": 46,
+      "draws": 0,
+      "score": 0.2923,
+      "interval": [
+        0.1958,
+        0.412
+      ]
+    },
+    {
+      "judged": "open",
+      "player": "Stage 4",
+      "opponent": "Hand-written bot, 4 moves ahead",
+      "wins": 49,
+      "losses": 21,
+      "draws": 0,
+      "score": 0.7,
+      "interval": [
+        0.5846,
+        0.7946
+      ]
+    },
+    {
+      "judged": "winning",
+      "player": "Stage 4",
+      "opponent": "Hand-written bot, 4 moves ahead",
+      "wins": 58,
+      "losses": 7,
+      "draws": 0,
+      "score": 0.8923,
+      "interval": [
+        0.794,
+        0.9468
+      ]
+    }
+  ]
+}
