@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Game Studio</title>
+<meta name="description" content="Small games whose characters learned or planned their behaviour, playable in the browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23f2b84b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+<nav class="top" aria-label="Site"><span>AI Game Studio</span><a href="https://github.com/TedXpro/AI-Game-Studio">Code and results</a></nav>
+<main>
+<header class="hero">
+  <canvas id="hero" width="800" height="600" role="img" aria-label="The trained drone collecting gold"></canvas>
+  <div>
+    <h1>Games whose characters think for themselves</h1>
+    <p class="lead">You are watching a small neural network fly live in your browser. It learned by trial and error, and nobody told it the rules.</p>
+    <p><a class="go" href="drone.html">Race it</a></p>
+  </div>
+</header>
+<ul class="games">
+  <li><a href="drone.html"><h2>Raycast Survival Arena</h2></a><p>Collect gold and avoid mines against a drone trained with deep reinforcement learning.</p><small>Python, PyTorch</small></li>
+  <li><a href="quoridor.html"><h2>AlphaZero Quoridor</h2></a><p>Race and build walls against an AI that learned the board game by playing itself.</p><small>Python, PyTorch</small></li>
+  <li><a href="hunt.html"><h2>Pack Hunters</h2></a><p>Outrun three hunters that learned to cut you off as a team. All three share one small network.</p><small>C#</small></li>
+  <li><a href="squad.html"><h2>Tactical Squad</h2></a><p>Watch three soldiers plan, take cover and heal each other in battles against raiders.</p><small>C++20</small></li>
+</ul>
+<p class="more">The fifth game needs a language model on your own computer: in <a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/05_llm_mystery_inn">Mystery at the Grey Heron</a> you question four witnesses in your own words, and one of them is lying.</p>
+</main>
+<script type="module" src="js/drone/hero.js"></script>
+</body>
+</html>

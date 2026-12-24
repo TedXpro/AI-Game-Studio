@@ -1,0 +1,10 @@
+{
+  "name": "ai-game-studio-web",
+  "description": "Browser versions of the AI Game Studio projects",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python -m http.server 8080",
+    "test": "node --test"
+  }
+}
