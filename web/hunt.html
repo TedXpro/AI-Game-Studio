@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outrun the trained pack</title>
+<meta name="description" content="Collect relics while three hunters that learned to work together close in.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23f4617a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/pack.css">
+</head>
+<body>
+<nav class="top" aria-label="Site"><a href="index.html">AI Game Studio</a><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/04_unity_pack_hunters">Code and results</a></nav>
+<main>
+<h1>Outrun a pack that learned to hunt together</h1>
+<p class="lead">You are faster than any single hunter, so they have to cut you off. Move with the arrow keys or WASD, dash with the space bar. On a phone, drag on the arena.</p>
+<div class="bar">
+  <fieldset class="choices" id="pack-choice">
+    <legend>Hunted by</legend>
+    <button type="button" data-value="1" aria-pressed="false">1 Untrained</button>
+    <button type="button" data-value="2" aria-pressed="false">2 Novice</button>
+    <button type="button" data-value="3" aria-pressed="false">3 Skilled</button>
+    <button type="button" data-value="4" aria-pressed="true">4 Champion</button>
+    <button type="button" data-value="direct" aria-pressed="false">Simple chasers</button>
+  </fieldset>
+  <button type="button" class="main" id="next">Next arena</button>
+</div>
+<p class="status" id="status" role="status">Loading the pack.</p>
+<figure class="hunt">
+  <canvas id="arena" width="950" height="600" role="img" aria-label="The arena with you, three hunters, pillars and relics"></canvas>
+  <figcaption><b id="relics"></b><b id="clock"></b></figcaption>
+  <div class="pads"><button type="button" id="dash">Dash</button></div>
+</figure>
+<section class="story">
+  <div><h2>One brain, three hunters</h2><p>All three hunters run the same small network, each from its own point of view. Nobody gives orders, and no rule says who should block and who should chase.</p></div>
+  <div><h2>How they learned</h2><p>By reinforcement learning against a runner that was learning at the same time. The training code, including the network and its gradients, is plain C#.</p></div>
+  <div><h2>How good they are</h2><p>In 1,000 new arenas, the champion caught a hand-written runner every time, in 7 seconds on average. Hunters that simply run at their target caught it in 30% of rounds. You have one advantage the hunters never saw in training: the dash.</p></div>
+</section>
+</main>
+<script type="module" src="js/pack/hunt.js"></script>
+</body>
+</html>
