@@ -10,6 +10,8 @@
 #include <iostream>
 #include <string>
 #include <thread>
+#include <vector>
+#include "ai/replay_export.hpp"
 #include "ai/squad_controller.hpp"
 #include "ai/tournament.hpp"
 #include "sim/simulation.hpp"
@@ -94,12 +96,14 @@ int RunInteractiveVisualizer(squad::ai::AIStage initial_stage) {
 }
 
 /**
- * @brief Application entrypoint supporting `--headless`, `--episodes N`, `--out DIR`, and `--stage 1..4`.
+ * @brief Application entrypoint supporting `--headless`, `--episodes N`, `--replays N`, `--out DIR`,
+ * and `--stage 1..4`.
  */
 int main(int argc, char* argv[]) {
     bool headless = false;
     int episodes = 500;
     int stage_num = 4;
+    int replays = 0;
     std::string out_dir = "checkpoints";
 
     for (int i = 1; i < argc; ++i) {
@@ -108,11 +112,22 @@ int main(int argc, char* argv[]) {
             headless = true;
         } else if (arg == "--episodes" && i + 1 < argc) {
             episodes = std::max(1, std::atoi(argv[++i]));
+        } else if (arg == "--replays" && i + 1 < argc) {
+            replays = std::max(1, std::atoi(argv[++i]));
         } else if (arg == "--stage" && i + 1 < argc) {
             stage_num = std::clamp(std::atoi(argv[++i]), 1, 4);
         } else if (arg == "--out" && i + 1 < argc) {
             out_dir = argv[++i];
         }
+    }
+
+    if (replays > 0) {
+        std::vector<uint32_t> seeds;
+        for (int i = 0; i < replays; ++i) {
+            seeds.push_back(static_cast<uint32_t>(1000 + i * 37));
+        }
+        std::cout << "Wrote " << squad::ai::ExportReplays(seeds, out_dir) << "\n";
+        return 0;
     }
 
     if (headless) {
