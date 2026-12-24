@@ -53,13 +53,17 @@ float EstimateManhattan(sim::GridPos from, sim::GridPos to) noexcept {
     return static_cast<float>(from.ManhattanTo(to));
 }
 
+float EstimateRemainingCost(sim::GridPos from, sim::GridPos goal) noexcept {
+    return kMinStepCost * EstimateManhattan(from, goal);
+}
+
 float ComputeTacticalStepCost(
     const sim::TacticalMap &map,
     sim::GridPos next_tile,
     float threat_weight) noexcept {
     const float threat_penalty = threat_weight * map.ThreatAt(next_tile);
-    const float cover_bonus = map.ProvidesCover(next_tile) ? 0.25f : 0.0f;
-    return std::max(0.5f, 1.0f + threat_penalty - cover_bonus);
+    const float cover_discount = map.ProvidesCover(next_tile) ? kCoverDiscount : 0.0f;
+    return std::max(kMinStepCost, kOpenTileCost + threat_penalty - cover_discount);
 }
 
 std::vector<sim::GridPos> FindTacticalPath(
@@ -88,7 +92,7 @@ std::vector<sim::GridPos> FindTacticalPath(
     std::priority_queue<FrontierNode, std::vector<FrontierNode>, std::greater<FrontierNode>> open;
     const int start_idx = start.y * w + start.x;
     g_score[static_cast<size_t>(start_idx)] = 0.0f;
-    open.push(FrontierNode{start, EstimateManhattan(start, goal)});
+    open.push(FrontierNode{start, EstimateRemainingCost(start, goal)});
 
     constexpr sim::GridPos kDirs[4] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
 
@@ -120,7 +124,7 @@ std::vector<sim::GridPos> FindTacticalPath(
             if (tentative_g < g_score[static_cast<size_t>(next_idx)]) {
                 came_from[static_cast<size_t>(next_idx)] = cur_idx;
                 g_score[static_cast<size_t>(next_idx)] = tentative_g;
-                const float f = tentative_g + EstimateManhattan(next, goal);
+                const float f = tentative_g + EstimateRemainingCost(next, goal);
                 open.push(FrontierNode{next, f});
             }
         }

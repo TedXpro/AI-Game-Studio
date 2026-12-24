@@ -13,6 +13,21 @@
 namespace squad::ai {
 
 /**
+ * @brief Cost of entering an unthreatened tile that offers no cover.
+ */
+inline constexpr float kOpenTileCost = 1.0f;
+
+/**
+ * @brief Discount for entering a tile that touches cover geometry.
+ */
+inline constexpr float kCoverDiscount = 0.25f;
+
+/**
+ * @brief Cheapest possible step, used to scale the A* heuristic so it never overestimates.
+ */
+inline constexpr float kMinStepCost = kOpenTileCost - kCoverDiscount;
+
+/**
  * @brief Computes Manhattan distance between two grid tiles.
  *
  * @param from Starting grid tile.
@@ -24,18 +39,30 @@ namespace squad::ai {
 /**
  * @brief Computes threat-weighted traversal cost of stepping into next_tile.
  *
- * Formula: base cost `1.0f` plus `threat_weight * map.ThreatAt(next_tile)`, minus a
- * `0.25f` cover bonus when `map.ProvidesCover(next_tile)` is true, clamped >= `0.5f`.
+ * Adds `threat_weight * map.ThreatAt(next_tile)` to `kOpenTileCost` and subtracts
+ * `kCoverDiscount` beside cover. The result is never below `kMinStepCost`.
  *
  * @param map Tactical map containing walls, cover geometry, and enemy threat field.
  * @param next_tile Candidate neighbor cell being entered.
  * @param threat_weight Multiplier controlling how strongly the agent avoids enemy sightlines.
- * @return Positive traversal cost (>= 0.5f).
+ * @return Traversal cost, at least `kMinStepCost`.
  */
 [[nodiscard]] float ComputeTacticalStepCost(
     const sim::TacticalMap& map,
     sim::GridPos next_tile,
     float threat_weight) noexcept;
+
+/**
+ * @brief Estimates the remaining path cost as Manhattan distance times the cheapest step.
+ *
+ * Scaling by `kMinStepCost` keeps the heuristic admissible and consistent, so A* returns a
+ * cheapest path even when it runs along cover.
+ *
+ * @param from Tile being evaluated.
+ * @param goal Destination tile.
+ * @return Lower bound on the true remaining path cost.
+ */
+[[nodiscard]] float EstimateRemainingCost(sim::GridPos from, sim::GridPos goal) noexcept;
 
 /**
  * @brief Computes a walkable path from start to goal minimizing distance + threat cost.

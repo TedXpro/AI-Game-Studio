@@ -13,6 +13,7 @@
 #include "ai/world_state.hpp"
 #include "sim/simulation.hpp"
 #include "tests/compliance_checker.hpp"
+#include "tests/pathfinder_checks.hpp"
 
 namespace {
 
@@ -145,6 +146,7 @@ int main(int argc, char* argv[]) {
     ok &= Report(TestSimulationPhysics(), "Simulation: line of sight and directional cover");
     ok &= Report(TestWorldStateBitmasks(), "WorldState: bitmask matching and unsatisfied-atom count");
     ok &= Report(TestThreatWeightedStepCost(), "Pathfinder: exposed tiles cost more as threat weight rises");
+    ok &= Report(squad::tests::VerifyPathOptimality(), "Pathfinder: A* paths match the Dijkstra optimum");
     ok &= Report(TestGoapPlanSynthesis(), "GOAP planner: cheapest resupply, cover, and fire sequence");
     std::cout << (ok ? "All checks passed" : "Some checks failed")
               << " (" << scanned_files << " source files scanned)\n";
