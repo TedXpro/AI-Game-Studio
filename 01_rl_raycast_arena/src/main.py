@@ -30,7 +30,7 @@ def parse_args() -> argparse.Namespace:
     """
     parser = argparse.ArgumentParser(description="01 - Raycast Survival Arena (Double DQN)")
     parser.add_argument("--headless", action="store_true", help="Run turbo training without GUI.")
-    parser.add_argument("--episodes", type=int, default=450, help="Target headless episodes.")
+    parser.add_argument("--episodes", type=int, default=1200, help="Target headless episodes.")
     parser.add_argument("--seed", type=int, default=42, help="Master random seed.")
     parser.add_argument("--load", type=str, default="", help="Optional checkpoint path to load.")
     parser.add_argument("--eval", action="store_true", help="Start in greedy evaluation mode.")
@@ -172,6 +172,7 @@ def run_interactive_lab(
                 best_reward = max(best_reward, env.episode_reward)
                 episode += 1
                 state = env.reset()
+                agent.begin_episode()
 
         dt = max(1e-4, time.perf_counter() - t0)
         sps = steps_this_frame / dt if turbo_mode else 60.0

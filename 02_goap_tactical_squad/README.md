@@ -2,6 +2,8 @@
 
 A real-time squad simulation in **Modern C++20** with zero external dependencies. Three Alpha operators (**Scout**, **Vanguard**, **Medic**) attack a compound held by 4 Raiders. Nobody scripts their moves: each operator plans its own actions with **Goal-Oriented Action Planning (GOAP)**, moves with **threat-aware A\***, and shares what it sees through a **squad blackboard**.
 
+![Stage 4 squad winning a battle, with live goals, plans and A* paths](../docs/media/02_squad_goap.gif)
+
 ---
 
 ## Results

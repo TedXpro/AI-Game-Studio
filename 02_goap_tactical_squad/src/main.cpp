@@ -3,6 +3,7 @@
  * @brief CLI entrypoint for headless tournament benchmarking and 60 FPS Win32 visualizer.
  */
 
+#include <algorithm>
 #include <chrono>
 #include <cstdlib>
 #include <iomanip>

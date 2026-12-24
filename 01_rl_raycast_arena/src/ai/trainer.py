@@ -15,8 +15,8 @@ from src.sim.entities import is_wall_collision
 
 MILESTONE_SPECS: dict[int, tuple[str, str]] = {
     1: ("milestone_1_ep000.pt", "STAGE 1: EP 0 UNTRAINED"),
-    2: ("milestone_2_ep035.pt", "STAGE 2: EP 35 NOVICE"),
-    3: ("milestone_3_ep090.pt", "STAGE 3: EP 90 SKILLED"),
+    2: ("milestone_2_ep050.pt", "STAGE 2: EP 50 NOVICE"),
+    3: ("milestone_3_ep100.pt", "STAGE 3: EP 100 SKILLED"),
     4: ("best_dqn.pt", "STAGE 4: CHAMPION"),
 }
 
@@ -66,7 +66,7 @@ class TrainingHistory:
 def evaluate_greedy_policy(
     env: RaycastArenaEnv,
     agent: DQNAgent,
-    num_episodes: int = 12,
+    num_episodes: int = 30,
     base_seed: int = 10_000,
 ) -> tuple[float, float]:
     """Benchmarks the greedy policy without exploration noise across seeded arenas.
@@ -84,6 +84,7 @@ def evaluate_greedy_policy(
     cores: list[int] = []
     for ep in range(num_episodes):
         state = env.reset(seed=base_seed + ep)
+        agent.begin_episode()
         done = False
         while not done:
             action, _ = agent.select_action(state, greedy=True)
@@ -115,8 +116,8 @@ def run_training_session(
     agent: DQNAgent,
     episodes: int,
     checkpoint_dir: str | Path,
-    eval_interval: int = 25,
-    eval_episodes: int = 12,
+    eval_interval: int = 50,
+    eval_episodes: int = 30,
     verbose: bool = True,
 ) -> TrainingHistory:
     """Trains the agent, saves Stages 1-4 milestones, and logs JSON progression metrics.
@@ -138,8 +139,8 @@ def run_training_session(
     history = TrainingHistory()
     eval_env = RaycastArenaEnv(env.config, seed=999)
 
-    stage2_ep = 35 if episodes >= 120 else max(1, episodes // 3)
-    stage3_ep = 90 if episodes >= 120 else max(2, (2 * episodes) // 3)
+    stage2_ep = 50 if episodes >= 120 else max(1, episodes // 3)
+    stage3_ep = 100 if episodes >= 120 else max(2, (2 * episodes) // 3)
 
     agent.save_checkpoint(ckpt_dir / MILESTONE_SPECS[1][0])
     best_path = ckpt_dir / MILESTONE_SPECS[4][0]
@@ -161,6 +162,7 @@ def run_training_session(
     for ep in range(1, episodes + 1):
         t0 = time.perf_counter()
         state = env.reset()
+        agent.begin_episode()
         done = False
         terminated = False
         q_maxes: list[float] = []
@@ -199,6 +201,7 @@ def run_training_session(
             history.eval_episodes.append(ep)
             history.eval_rewards.append(round(eval_r, 3))
             history.eval_cores.append(round(eval_c, 3))
+            history.save_json(ckpt_dir / HISTORY_FILENAME)
             marker = ""
             if eval_r > best_eval_reward:
                 best_eval_reward = eval_r
@@ -214,5 +217,4 @@ def run_training_session(
                     f"Eval {eval_r:+7.2f} ({eval_c:5.2f}c) | {sps:5.0f} st/s{marker}"
                 )
 
-    history.save_json(ckpt_dir / HISTORY_FILENAME)
     return history

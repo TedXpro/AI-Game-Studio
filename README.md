@@ -1,8 +1,16 @@
 # AI Game Studio
 
+[![Tests](https://github.com/TedXpro/AI-Game-Studio/actions/workflows/tests.yml/badge.svg)](https://github.com/TedXpro/AI-Game-Studio/actions/workflows/tests.yml)
+
 A curated portfolio of **autonomous systems, reinforcement learning environments, and adversarial game-tree AI** built from first principles in **Python (PyTorch / NumPy)** and **Modern C++20**.
 
 Instead of focusing on heavy UI menus or asset pipelines, each project isolates a core **Artificial Intelligence & Machine Learning paradigm** inside a clean, headless-first simulation engine paired with a minimalist real-time telemetry visualizer.
+
+---
+
+| 01: a drone that learned to fly by trial and error | 02: a squad that plans its own attack |
+| :-: | :-: |
+| [![A drone collecting cores while its sensor rays track mines and walls](./docs/media/01_raycast_arena.gif)](./01_rl_raycast_arena/README.md) | [![Three operators planning routes around enemy sightlines and winning a battle](./docs/media/02_squad_goap.gif)](./02_goap_tactical_squad/README.md) |
 
 ---
 
@@ -20,7 +28,7 @@ Instead of focusing on heavy UI menus or asset pipelines, each project isolates 
 
 All three projects follow strict studio engineering constraints documented in [**docs/ARCHITECTURE_STANDARDS.md**](./docs/ARCHITECTURE_STANDARDS.md):
 
-* **Decoupled Headless Simulation (`sim/` <-> `ai/` <-> `view/`)**: Every game exposes a clean `reset()` / `step(action)` simulation core completely independent of rendering—enabling **1,000x headless training speed** alongside **60 FPS live visual inspection**.
+* **Decoupled Headless Simulation (`sim/` <-> `ai/` <-> `view/`)**: Every game exposes a clean `reset()` / `step(action)` simulation core completely independent of rendering: the drone simulation runs about **50x faster than real time** without a window, and the same code drives the **60 FPS live view**.
 * **Strict <= 250 Lines Per File**: Every module maintains a single, focused responsibility under 250 lines of code.
 * **Self-Documenting Code**: Structured docstrings/Doxygen headers on every class and function, full static typing (`mypy`-ready annotations in Python, `constexpr`/`[[nodiscard]]` RAII in C++20), and **zero inline comments** inside function bodies.
 * **Live `[1]`–`[4]` Evolutionary Stage Hotkeys**: Every visualizer binds keys `1`–`4` to progressive AI milestones (from untrained/naive baseline up to the converged champion) so progression can be compared live on screen.
@@ -42,7 +50,8 @@ flowchart LR
 ```text
 AI-Game-Studio/
 ├── docs/
-│   └── ARCHITECTURE_STANDARDS.md   # Clean-code & modular architecture contract
+│   ├── ARCHITECTURE_STANDARDS.md   # Clean-code & modular architecture contract
+│   └── media/                      # Recordings used in the READMEs
 ├── 01_rl_raycast_arena/            # Deep Reinforcement Learning + Raycast Sensors (Python / PyTorch)
 ├── 02_goap_tactical_squad/         # Multi-Agent GOAP Planning + Threat-Aware A* (Modern C++20)
 ├── 03_alphazero_quoridor/          # MCTS + Self-Play Policy-Value Network (Python / PyTorch)
