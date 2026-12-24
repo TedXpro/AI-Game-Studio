@@ -36,6 +36,14 @@ Policy = Callable[[NDArray[np.float32]], int]
 
 
 @dataclass(frozen=True)
+class Pilot:
+    """A named policy plus the hook that resets it between episodes."""
+
+    choose: Policy
+    begin_episode: Callable[[], None] = lambda: None
+
+
+@dataclass(frozen=True)
 class EpisodeResult:
     """Score and ending of a single benchmark episode."""
 
@@ -45,8 +53,8 @@ class EpisodeResult:
     outcome: str
 
 
-def build_policy(pilot: str, config: ArenaConfig, checkpoint_dir: Path, seed: int) -> Policy:
-    """Creates the observation-to-action function for a named pilot.
+def build_pilot(pilot: str, config: ArenaConfig, checkpoint_dir: Path, seed: int) -> Pilot:
+    """Creates a named pilot.
 
     Args:
         pilot: Key from PILOT_LABELS.
@@ -55,18 +63,20 @@ def build_policy(pilot: str, config: ArenaConfig, checkpoint_dir: Path, seed: in
         seed: Seed for the random pilot.
 
     Returns:
-        Function mapping an observation to an action index.
+        Pilot mapping observations to action indices.
     """
     if pilot == "random":
         rng = np.random.default_rng(seed)
-        return lambda _: int(rng.integers(0, config.action_dim))
+        return Pilot(lambda _: int(rng.integers(0, config.action_dim)))
     if pilot == "rules":
-        return RuleBasedPilot(config).select_action
+        return Pilot(RuleBasedPilot(config).select_action)
     agent = DQNAgent(
         DQNConfig(obs_dim=config.observation_dim, action_dim=config.action_dim), device="cpu"
     )
     agent.load_checkpoint(checkpoint_dir / MILESTONE_SPECS[int(pilot[-1])][0])
-    return lambda observation: agent.select_action(observation, greedy=True)[0]
+    return Pilot(
+        lambda observation: agent.select_action(observation, greedy=True)[0], agent.begin_episode
+    )
 
 
 def fly_episodes(pilot: str, first_seed: int, count: int, checkpoint_dir: str) -> list[EpisodeResult]:
@@ -84,12 +94,13 @@ def fly_episodes(pilot: str, first_seed: int, count: int, checkpoint_dir: str) -
     torch.set_num_threads(1)
     config = ArenaConfig()
     env = RaycastArenaEnv(config)
-    policy = build_policy(pilot, config, Path(checkpoint_dir), first_seed)
+    flyer = build_pilot(pilot, config, Path(checkpoint_dir), first_seed)
     results: list[EpisodeResult] = []
     for seed in range(first_seed, first_seed + count):
         observation = env.reset(seed=seed)
+        flyer.begin_episode()
         while True:
-            step = env.step(policy(observation))
+            step = env.step(flyer.choose(observation))
             observation = step.observation
             if step.terminated or step.truncated:
                 break
