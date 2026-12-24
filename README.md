@@ -11,7 +11,7 @@ Instead of focusing on heavy UI menus or asset pipelines, each project isolates 
 | # | Project | Stack | Core AI / ML Algorithms | Status |
 | :-: | :--- | :--- | :--- | :-: |
 | **01** | [**Raycast Survival Arena**](./01_rl_raycast_arena/README.md) | Python 3.12, PyTorch, NumPy, Pygame-CE | Deep Q-Networks (Double DQN), Experience Replay, Polyak Target Sync, 2D LiDAR Perception | Completed |
-| **02** | [**Autonomous Tactical Squad**](./02_goap_tactical_squad/README.md) | Modern C++20, Raylib / ANSI Telemetry | Goal-Oriented Action Planning (GOAP), Shared Blackboard, Spatial A* Pathfinding, Steering | Planned |
+| **02** | [**Autonomous Tactical Squad**](./02_goap_tactical_squad/README.md) | Modern C++20, Win32 GDI | Goal-Oriented Action Planning (GOAP), Shared Blackboard, Threat-Aware A* Pathfinding | Completed |
 | **03** | [**AlphaZero-Lite Quoridor**](./03_alphazero_quoridor/README.md) | Python 3.12, PyTorch, NumPy, Pygame-CE | Monte Carlo Tree Search (PUCT), Dual-Head Policy/Value Neural Network, Self-Play RL | Planned |
 
 ---
@@ -44,7 +44,7 @@ AI-Game-Studio/
 ├── docs/
 │   └── ARCHITECTURE_STANDARDS.md   # Clean-code & modular architecture contract
 ├── 01_rl_raycast_arena/            # Deep Reinforcement Learning + Raycast Sensors (Python / PyTorch)
-├── 02_goap_tactical_squad/         # Multi-Agent GOAP Planning + A* + Steering (Modern C++20)
+├── 02_goap_tactical_squad/         # Multi-Agent GOAP Planning + Threat-Aware A* (Modern C++20)
 ├── 03_alphazero_quoridor/          # MCTS + Self-Play Policy-Value Network (Python / PyTorch)
 └── LICENSE
 ```

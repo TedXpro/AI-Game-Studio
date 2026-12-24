@@ -1,53 +1,80 @@
 # 02 — Autonomous Tactical Squad (GOAP & Multi-Agent AI)
 
-A real-time autonomous tactical simulation written in **Modern C++20** where specialized squad agents (Scout, Vanguard, Medic) coordinate without direct player movement control using **Goal-Oriented Action Planning (GOAP)**, a shared **Team Blackboard**, **Spatial A\* Pathfinding**, and **Steering Behaviors**.
+A real-time squad simulation in **Modern C++20** with zero external dependencies. Three Alpha operators (**Scout**, **Vanguard**, **Medic**) attack a compound held by 4 Raiders. Nobody scripts their moves: each operator plans its own actions with **Goal-Oriented Action Planning (GOAP)**, moves with **threat-aware A\***, and shares what it sees through a **squad blackboard**.
 
 ---
 
-## AI & Algorithmic Concepts
+## Results
 
-* **Goal-Oriented Action Planning (GOAP)**:
-  * Inspired by *F.E.A.R.*, agents are not locked into brittle `if/else` trees.
-  * Each action defines **symbolic preconditions**, **effects**, and a **procedural cost**.
-  * Agents run backward **A\* search over the action space** in real time to synthesize multi-step plans (e.g., `MoveToAmmo -> Reload -> FlankTarget -> SuppressEnemy`).
-* **Shared Squad Blackboard**:
-  * Decentralized coordination layer publishing threat sightings, wounded ally alerts, and tactical cover reservations under fog-of-war.
-* **Spatial A\* & Tactical Cost Fields**:
-  * Grid/graph pathfinding augmented with danger weights so wounded or support agents naturally route through safe cover rather than exposed corridors.
+Each stage fought the same 500 seeded battles. A win means all 4 Raiders are down with at least one operator alive, within 220 ticks.
+
+| Stage | Win rate (95% interval) | Avg operators alive | Avg Raiders down | Wiped out |
+| :--- | :-: | :-: | :-: | :-: |
+| **1 — Blind Patrol** | `0.0%` (0–0.8) | `1.76` | `1.30` | `11%` |
+| **2 — Greedy Rush** | `0.0%` (0–0.8) | `0.01` | `1.85` | `99%` |
+| **3 — Solo GOAP** | `11.6%` (9.1–14.7) | `0.23` | `1.47` | `87%` |
+| **4 — Squad GOAP** | **`46.6%`** (42.3–51.0) | `1.09` | `2.70` | `49%` |
+
+Stage 1 keeps the most operators alive only because it avoids the fight until time runs out.
+
+The [**notebook**](./notebooks/02_goap_squad_guide.ipynb) explains the maths, charts these results and covers their limits.
 
 ---
 
-## Planned Modular Architecture (All Files <= 250 LOC)
+## Quick Start (Build, Test & Run)
 
-```text
-02_goap_tactical_squad/
-├── checkpoints/                # Exported C++20 tournament & tactical telemetry (.csv)
-├── notebooks/
-│   └── 02_goap_squad_guide.ipynb # Interactive GOAP math, A* heatmaps & Stage 1-4 benchmarks
-├── include/
-│   ├── sim/
-│   │   ├── world_types.hpp     # Coordinates, entities, agent roles, and tactical grid
-│   │   └── simulation.hpp      # Deterministic tick loop, line-of-sight, and combat rules
-│   ├── ai/
-│   │   ├── world_state.hpp     # Bitmask symbolic state representation for fast planning
-│   │   ├── goap_action.hpp     # Action preconditions, effects, and procedural cost interface
-│   │   ├── goap_planner.hpp    # Regressive A* action-sequence synthesizer
-│   │   ├── blackboard.hpp      # Shared squad memory & target/cover reservation table
-│   │   └── pathfinder.hpp      # Tactical A* spatial navigation with threat-weighted costs
-│   └── view/
-│       └── renderer.hpp        # Minimalist visualizer & live agent plan/state inspector
-└── src/
-    ├── sim/                    # Simulation implementations (<= 250 LOC per file)
-    ├── ai/                     # Planner, pathfinder, and role-goal implementations
-    ├── view/                   # Telemetry & arena visualization
-    └── main.cpp                # Simulation runner & sandbox scenario director
+You need Windows and `g++` with C++20 support (MinGW-w64).
+
+```powershell
+cd 02_goap_tactical_squad
+
+# 1. Compile the visualizer and the test suite
+.\build.bat
+
+# 2. Run the tests
+.\build\run_tests.exe
+
+# 3. Watch the squad live
+.\build\tactical_squad.exe
+
+# 4. Re-run the benchmark above and rewrite the CSV files in checkpoints/
+.\build\tactical_squad.exe --headless
 ```
 
 ---
 
-## Learning Roadmap
+## Live Visualizer Hotkeys
 
-1. **Step 1 — Tactical Grid & Line-of-Sight (`sim/`)**: Build the obstacle map, agent stats, vision cones, and headless tick engine in C++20.
-2. **Step 2 — Tactical A\* Navigation (`ai/pathfinder`)**: Implement threat-aware A\* pathfinding with custom priority queues.
-3. **Step 3 — Symbolic GOAP Engine (`ai/world_state`, `ai/goap_planner`)**: Build bitmask world states and A\* planning over actions.
-4. **Step 4 — Squad Coordination, `[1]`–`[4]` Stage Hotkeys & Notebook (`ai/blackboard`, `view/`, `notebooks/`)**: Compare `[1]` Random Patrol, `[2]` Greedy Rush, `[3]` Solo GOAP, and `[4]` Coordinated Squad GOAP + Threat-Aware A\* live and in the telemetry notebook.
+| Key | Function |
+| :--- | :--- |
+| **`1`** | **Stage 1 — Blind Patrol**: random movement and opportunistic shots |
+| **`2`** | **Stage 2 — Greedy Rush**: shortest path to the nearest Raider, ignoring threat, cover and supplies |
+| **`3`** | **Stage 3 — Solo GOAP**: individual planning, cover and resupply, with nothing shared |
+| **`4`** | **Stage 4 — Squad GOAP**: shared sightings, focus fire, reserved tiles, medic triage and a stronger aversion to threat |
+| **`T`** | Toggle the enemy **threat heatmap** |
+| **`P`** | Toggle each operator's planned **A\* path** |
+| **`SPACE`** | Toggle normal and turbo speed |
+| **`R`** | Skip to the next seeded battle |
+| **`ESC`** | Close the window |
+
+---
+
+## How It Works
+
+* **Symbolic world state** ([`world_state.hpp`](./include/ai/world_state.hpp)): 13 yes/no facts packed into a 32-bit integer, so checking a precondition is one masked comparison and the planning heuristic is a `std::popcount`.
+* **GOAP planner** ([`goap_planner.cpp`](./src/ai/goap_planner.cpp)): A\* over symbolic states finds the cheapest action sequence, such as `TakeCover -> ResupplyAmmo -> FireFromCover` or `RouteToAlly -> HealTeammate`. The squad replans every tick.
+* **Threat-aware A\*** ([`pathfinder.cpp`](./src/ai/pathfinder.cpp)): tiles in enemy sightlines cost more and tiles beside cover cost less. The heuristic is scaled by the cheapest possible step so it never overestimates, and a test checks 28,239 paths against Dijkstra's algorithm.
+* **Squad blackboard** ([`blackboard.hpp`](./include/ai/blackboard.hpp)): pools sightings, picks one focus target, reserves tiles so operators don't crowd the same cover, and sends the Medic to the weakest ally.
+
+```text
+02_goap_tactical_squad/
+├── checkpoints/     # Benchmark CSVs written by the headless tournament
+├── notebooks/       # Pre-executed guide: maths, charts and limits
+├── include/, src/
+│   ├── sim/         # Deterministic grid, line of sight, cover, combat and Raider behaviour
+│   ├── ai/          # World state, GOAP planner, A*, blackboard and tournament
+│   └── view/        # 60 FPS Win32 GDI renderer and telemetry HUD
+└── tests/           # Code standards, simulation, planner and A* optimality checks
+```
+
+To re-run the notebook: `pip install jupyter pandas matplotlib`.
