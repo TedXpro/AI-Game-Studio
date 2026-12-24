@@ -1,0 +1,65 @@
+{
+ "first_seed": 70000,
+ "summary": [
+  {
+   "pilot": "Random actions",
+   "episodes": 500,
+   "mean_reward": -40.86,
+   "mean_cores": 0.16,
+   "cores_standard_error": 0.02,
+   "wall_crash_percent": 69.2,
+   "mine_crash_percent": 30.6,
+   "survived_percent": 0.2
+  },
+  {
+   "pilot": "DQN stage 1 (untrained)",
+   "episodes": 500,
+   "mean_reward": -42.68,
+   "mean_cores": 0.06,
+   "cores_standard_error": 0.01,
+   "wall_crash_percent": 24.8,
+   "mine_crash_percent": 72.6,
+   "survived_percent": 2.6
+  },
+  {
+   "pilot": "DQN stage 2 (novice)",
+   "episodes": 500,
+   "mean_reward": 70.55,
+   "mean_cores": 4.97,
+   "cores_standard_error": 0.14,
+   "wall_crash_percent": 1.6,
+   "mine_crash_percent": 73.2,
+   "survived_percent": 25.2
+  },
+  {
+   "pilot": "DQN stage 3 (skilled)",
+   "episodes": 500,
+   "mean_reward": 107.84,
+   "mean_cores": 6.81,
+   "cores_standard_error": 0.22,
+   "wall_crash_percent": 1.8,
+   "mine_crash_percent": 87.2,
+   "survived_percent": 11.0
+  },
+  {
+   "pilot": "DQN stage 4 (champion)",
+   "episodes": 500,
+   "mean_reward": 191.88,
+   "mean_cores": 10.56,
+   "cores_standard_error": 0.29,
+   "wall_crash_percent": 0.2,
+   "mine_crash_percent": 75.0,
+   "survived_percent": 24.8
+  },
+  {
+   "pilot": "Hand-written rules",
+   "episodes": 500,
+   "mean_reward": 286.84,
+   "mean_cores": 13.98,
+   "cores_standard_error": 0.17,
+   "wall_crash_percent": 0.6,
+   "mine_crash_percent": 9.6,
+   "survived_percent": 89.8
+  }
+ ]
+}
