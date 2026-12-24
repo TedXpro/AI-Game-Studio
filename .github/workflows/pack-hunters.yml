@@ -1,0 +1,25 @@
+name: Pack Hunters
+
+on:
+  push:
+    branches: [main]
+    paths: ["04_unity_pack_hunters/**", ".github/workflows/pack-hunters.yml"]
+  pull_request:
+    paths: ["04_unity_pack_hunters/**", ".github/workflows/pack-hunters.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  pack-hunters:
+    name: 04 Pack Hunters core and trainer (C#)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 04_unity_pack_hunters
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "8.0"
+      - run: dotnet run -c Release --project tools/Tests -- .
