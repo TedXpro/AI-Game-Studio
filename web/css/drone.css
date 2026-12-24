@@ -1,0 +1,5 @@
+.race { display: grid; gap: 1rem; grid-template-columns: repeat(2, 1fr); }
+.pads { display: none; justify-content: space-between; margin-top: .8rem; }
+.pads button { min-width: 72px; min-height: 64px; font-size: 1.4rem; touch-action: none; user-select: none; }
+@media (max-width: 720px) { .race { grid-template-columns: 1fr; } }
+@media (pointer: coarse) { .pads { display: flex; } }

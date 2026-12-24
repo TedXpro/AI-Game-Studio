@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Race the trained drone</title>
+<meta name="description" content="Fly against a neural network that taught itself to collect gold and avoid mines.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23f2b84b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/drone.css">
+</head>
+<body>
+<nav class="top" aria-label="Site"><a href="index.html">AI Game Studio</a><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/01_rl_raycast_arena">Code and results</a></nav>
+<main>
+<h1>Race a drone that taught itself to fly</h1>
+<p class="lead">Collect more gold than the other pilot without hitting a wall or a mine. Fly with the arrow keys or W, A and D.</p>
+<div class="bar">
+  <fieldset class="choices" id="rival-choice">
+    <legend>Fly against</legend>
+    <button type="button" data-value="1" aria-pressed="false">1 Untrained</button>
+    <button type="button" data-value="2" aria-pressed="false">2 Novice</button>
+    <button type="button" data-value="3" aria-pressed="false">3 Skilled</button>
+    <button type="button" data-value="4" aria-pressed="true">4 Champion</button>
+    <button type="button" data-value="rules" aria-pressed="false">Hand-written rules</button>
+  </fieldset>
+  <button type="button" class="main" id="next">Next room</button>
+</div>
+<p class="status" id="status" role="status">Loading the drone.</p>
+<div class="race">
+  <figure>
+    <canvas id="player-arena" width="800" height="600" role="img" aria-label="Your arena"></canvas>
+    <figcaption><span>You</span><b id="player-score"></b></figcaption>
+    <div class="pads">
+      <span><button type="button" data-control="left" aria-label="Turn left">↺</button>
+      <button type="button" data-control="right" aria-label="Turn right">↻</button></span>
+      <button type="button" data-control="thrust" aria-label="Thrust">▲</button>
+    </div>
+  </figure>
+  <figure>
+    <canvas id="rival-arena" width="800" height="600" role="img" aria-label="The other pilot's arena"></canvas>
+    <figcaption><span>Other pilot</span><b id="rival-score"></b></figcaption>
+  </figure>
+</div>
+<section class="story">
+  <div><h2>What it sees</h2><p>The lines are the drone's only senses: 32 distance rays, plus its own speed and the direction of the nearest gold. It never sees the whole room.</p></div>
+  <div><h2>How it learned</h2><p>By trial and error over 1,200 runs, with points for gold and a penalty for crashing. The four stages are snapshots from that training.</p></div>
+  <div><h2>How good it is</h2><p>In 500 rooms it had never seen, the champion collected 14.5 gold per run and survived 60% of them. The hand-written rules collected 14.0 and survived 90%: about equal in points, but the rules fly more carefully.</p></div>
+</section>
+</main>
+<script type="module" src="js/drone/race.js"></script>
+</body>
+</html>
