@@ -1,0 +1,4 @@
+* text=auto
+*.pt binary
+*.gif binary
+*.ipynb linguist-documentation
