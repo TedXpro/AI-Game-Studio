@@ -1,0 +1,25 @@
+name: Browser demos
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/browser-demos.yml"]
+  pull_request:
+    paths: ["web/**", ".github/workflows/browser-demos.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  browser-demos:
+    name: Browser demos (JavaScript)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - run: npm test
