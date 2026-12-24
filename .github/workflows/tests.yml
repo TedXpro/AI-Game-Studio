@@ -1,0 +1,53 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  raycast-arena:
+    name: 01 Raycast arena (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 01_rl_raycast_arena
+    env:
+      SDL_VIDEODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -v
+
+  tactical-squad-core:
+    name: 02 Tactical squad core (C++20, Linux)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 02_goap_tactical_squad
+    steps:
+      - uses: actions/checkout@v7
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+
+  tactical-squad-windows:
+    name: 02 Tactical squad with visualizer (C++20, Windows)
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: 02_goap_tactical_squad
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - run: g++ --version
+      - run: .\build.bat
+      - run: .\build\run_tests.exe
+      - run: .\build\tactical_squad.exe --headless --episodes 20

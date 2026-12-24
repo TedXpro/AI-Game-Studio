@@ -6,6 +6,7 @@
 #include "ai/tournament.hpp"
 #include "ai/pathfinder.hpp"
 #include "sim/simulation.hpp"
+#include <algorithm>
 #include <filesystem>
 #include <fstream>
 #include <iomanip>

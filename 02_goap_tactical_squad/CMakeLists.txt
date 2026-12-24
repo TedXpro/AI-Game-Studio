@@ -15,16 +15,21 @@ add_library(squad_core STATIC
 )
 target_include_directories(squad_core PUBLIC include)
 
-add_executable(tactical_squad
-    src/view/canvas.cpp
-    src/view/hud_overlay.cpp
-    src/view/renderer.cpp
-    src/main.cpp
-)
-target_link_libraries(tactical_squad PRIVATE squad_core gdi32)
+if(WIN32)
+    add_executable(tactical_squad
+        src/view/canvas.cpp
+        src/view/hud_overlay.cpp
+        src/view/renderer.cpp
+        src/main.cpp
+    )
+    target_link_libraries(tactical_squad PRIVATE squad_core gdi32)
+endif()
 
 add_executable(run_tests
     tests/test_main.cpp
 )
 target_include_directories(run_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(run_tests PRIVATE squad_core)
+
+enable_testing()
+add_test(NAME run_tests COMMAND run_tests --root ${CMAKE_CURRENT_SOURCE_DIR})
