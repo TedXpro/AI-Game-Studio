@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Game Studio</title>
 <meta name="description" content="Small games whose characters learned or planned their behaviour, playable in the browser.">
-<meta name="theme-color" content="#0e0e11">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23d9b563'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f8f7f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23a87b2b'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/guide.css">
 <link rel="stylesheet" href="css/home.css">
 </head>
-<body>
+<body class="home">
 <nav class="site" aria-label="Site">
   <a href="index.html" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 8 2 14l3-6-3-6z"/></svg>AI Game Studio</a>
   <div><a href="https://github.com/TedXpro/AI-Game-Studio">Code</a><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a></div>
@@ -22,10 +23,10 @@
 <header class="opening">
   <div>
     <h1>Games whose characters think for themselves</h1>
-    <p class="lead">You are watching a small neural network fly live in your browser. It learned by trial and error, and nobody told it the rules.</p>
+    <p class="lead">You are watching a small neural network fly live in your browser. It learned by trial and error, and nobody told it the rules. Below, you can play the games and read how each AI works.</p>
     <a class="button" href="drone.html">Race it</a>
   </div>
-  <canvas id="hero" width="800" height="600" role="img" aria-label="The trained drone collecting gold"></canvas>
+  <canvas class="arena" id="hero" width="800" height="600" role="img" aria-label="The trained drone collecting gold"></canvas>
 </header>
 <h2 class="shelf-title">Play them here</h2>
 <ul class="niches">
@@ -61,11 +62,25 @@
 <section class="guest">
   <span class="bay"><img src="img/games/inn.svg" width="800" height="416" alt="The four witnesses behind the counter of the inn" loading="lazy"></span>
   <div>
-    <h2>Mystery at the Grey Heron</h2>
+    <h2><a href="inn.html">Mystery at the Grey Heron</a></h2>
     <p>The fifth game runs a language model on your own computer. You question four witnesses in your own words, and one of them is lying.</p>
     <p class="proof">All 600 answers in 20 test cases kept the secret</p>
-    <p><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/05_llm_mystery_inn">How it works and how to run it</a></p>
+    <p><a href="inn.html#case">Solve a case</a></p>
   </div>
+</section>
+<section class="ways">
+  <h2 class="shelf-title">Five ways to make a character think</h2>
+  <p class="lead">Every game uses a different kind of AI. Each page explains with diagrams and real numbers what the characters sense, how they decide, how they were trained and where they still fail.</p>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">Game</th><th scope="col">Kind of AI</th><th scope="col">Where its skill comes from</th><th scope="col">What it goes by</th><th scope="col">Explanation</th></tr></thead>
+    <tbody>
+      <tr><td>Raycast Survival Arena</td><td>Reinforcement learning<small>Double DQN</small></td><td>1,200 flights of trial and error</td><td>32 rays around the drone</td><td><a href="drone.html#game">How the drone learned</a></td></tr>
+      <tr><td>AlphaZero Quoridor</td><td>Self-play and tree search<small>AlphaZero</small></td><td>28,000 games against itself</td><td>The whole board</td><td><a href="quoridor.html#game">How it learned to play</a></td></tr>
+      <tr><td>Pack Hunters</td><td>Multi-agent learning<small>PPO</small></td><td>9.8 million steps against a runner that learned too</td><td>28 numbers per hunter</td><td><a href="hunt.html#game">How the pack learned</a></td></tr>
+      <tr><td>Tactical Squad</td><td>Planning<small>GOAP and A*</small></td><td>No training, a new plan at every tick</td><td>13 facts and a shared memory</td><td><a href="squad.html#game">How the soldiers plan</a></td></tr>
+      <tr><td>Mystery at the Grey Heron</td><td>Language model<small>Qwen3, 1.7 billion</small></td><td>A finished model, and rules that check every answer</td><td>Only the facts it may tell</td><td><a href="inn.html#game">How the witnesses answer</a></td></tr>
+    </tbody>
+  </table></div>
 </section>
 </main>
 <footer class="foot"><div>

@@ -1,3 +1,11 @@
+@media (min-width: 901px) {
+  body.home {
+    background:
+      linear-gradient(rgb(248 247 244 / 0) 420px, var(--alabaster) 860px),
+      linear-gradient(90deg, rgb(248 247 244 / .7) 40%, transparent 56%),
+      url(../img/gold.webp) 50% 0 / max(100%, 1300px) auto no-repeat var(--alabaster);
+  }
+}
 .opening {
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 40px clamp(32px, 5vw, 80px); align-items: center;
   margin-bottom: clamp(60px, 8vw, 116px);
@@ -13,7 +21,7 @@
 .niche { position: relative; display: grid; gap: 9px; align-content: start; }
 .bay {
   display: block; overflow: hidden; aspect-ratio: 4 / 4.5; margin-bottom: 12px;
-  border: 1px solid rgb(197 160 89 / .5); border-radius: 999px 999px 0 0; background: #121214 url(../img/black.webp) 60% 40% / 260%;
+  border: 1px solid rgb(197 160 89 / .5); border-radius: 999px 999px 0 0; background: linear-gradient(116deg, rgb(120 104 78 / .12) 24%, rgb(255 246 224 / .55) 31%, rgb(255 246 224 / .55) 58%, rgb(120 104 78 / .12) 66%), url(../img/marble.webp) 62% 92% / 330%;
   transition: border-color 300ms ease;
 }
 .bay img { width: 100%; height: 100%; object-fit: cover; transition: transform 900ms var(--quick); }
@@ -21,10 +29,10 @@
 .niche h3 a { text-decoration-color: transparent; transition: text-decoration-color 300ms ease; }
 .niche h3 a::after { content: ""; position: absolute; inset: 0; }
 .niche h3 a:focus-visible { outline: 0; }
-.niche:has(a:focus-visible) .bay { outline: 2px solid var(--leaf); outline-offset: 5px; }
-.niche .made { font-size: 15px; color: var(--ink); }
+.niche:has(a:focus-visible) .bay { outline: 2px solid var(--deep); outline-offset: 5px; }
+.niche .made { font-size: 15px; }
 .niche p { font-size: 16px; color: var(--quiet); }
-.niche .proof { font-size: 15.5px; font-weight: 600; color: var(--leaf); }
+.niche .proof { font-size: 15.5px; font-weight: 600; color: var(--deep); }
 .niche.wide { grid-column: span 2; }
 .niche.wide .bay { aspect-ratio: 8 / 4.16; border-radius: 50% 50% 0 0 / 34% 34% 0 0; background-size: 140%; }
 
@@ -32,12 +40,17 @@
 .guest .bay { aspect-ratio: 8 / 4.16; margin: 0; border-radius: 50% 50% 0 0 / 34% 34% 0 0; background-size: 140%; }
 .guest h2 { font: 500 clamp(32px, 3.4vw, 50px)/1.02 var(--story); }
 .guest p { margin-top: 16px; color: var(--quiet); }
-.guest .proof { font-weight: 600; color: var(--leaf); }
+.guest .proof { font-weight: 600; color: var(--deep); }
+.guest h2 a { text-decoration-color: transparent; }
+.ways { margin-bottom: clamp(64px, 8vw, 120px); }
+.ways .sheet { margin-top: 34px; }
+.ways td { padding-block: 15px; }
+.ways small { display: block; font-size: 14.5px; color: var(--quiet); }
 
 @media (hover: hover) and (pointer: fine) {
-  .niche:hover .bay { border-color: var(--leaf); }
+  .niche:hover .bay { border-color: var(--deep); }
   .niche:hover .bay img { transform: scale(1.03); }
-  .niche:hover h3 a { text-decoration-color: var(--gold); }
+  .niche:hover h3 a, .guest h2 a:hover { text-decoration-color: var(--gold); }
 }
 @media (min-width: 901px) {
   .niches .niche .bay { aspect-ratio: auto; height: calc((100cqw - 2 * var(--gap)) / 3 * 1.125); }
@@ -45,6 +58,16 @@
 @media (max-width: 900px) {
   .opening, .guest { grid-template-columns: minmax(0, 1fr); }
   .niches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .ways thead { display: none; }
+  .ways table { font-size: 16px; }
+  .ways tr { display: grid; gap: 3px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  .ways td { padding: 0; border: 0; }
+  .ways td:first-child { font: 600 24px/1.2 var(--story); }
+  .ways td:nth-child(n + 3):nth-child(-n + 4) { color: var(--quiet); }
+  .ways td:nth-child(4)::before { content: "Goes by: "; }
+  .ways td:last-child { margin-top: 8px; }
 }
 @media (max-width: 560px) {
   .niches { grid-template-columns: 1fr; }
