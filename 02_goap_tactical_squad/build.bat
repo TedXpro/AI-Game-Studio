@@ -16,6 +16,7 @@ echo [1/2] Compiling tactical_squad.exe (C++20 + Win32 GDI)...
     src/ai/goap_planner.cpp ^
     src/ai/squad_controller.cpp ^
     src/ai/tournament.cpp ^
+    src/ai/replay_export.cpp ^
     src/view/canvas.cpp ^
     src/view/hud_overlay.cpp ^
     src/view/renderer.cpp ^

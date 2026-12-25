@@ -1,0 +1,10 @@
+:root { --accent: var(--mint); }
+.field { display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; }
+.crew { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+.crew li { border-left: 4px solid var(--who); padding-left: .8rem; min-height: 5.6em; }
+.crew .fallen { opacity: .5; }
+.crew small { display: block; color: var(--quiet); font-size: .88rem; }
+.scrub { flex: 1 1 200px; accent-color: var(--accent); min-height: 44px; }
+.tally { display: grid; grid-template-columns: max-content 1fr max-content; gap: .4rem .8rem; align-items: center; font-size: .92rem; }
+.tally i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--mint); min-width: 2px; }
+@media (max-width: 860px) { .field { grid-template-columns: 1fr; } }

@@ -2,45 +2,51 @@
 
 [![Tests](https://github.com/TedXpro/AI-Game-Studio/actions/workflows/tests.yml/badge.svg)](https://github.com/TedXpro/AI-Game-Studio/actions/workflows/tests.yml)
 
-A curated portfolio of **autonomous systems, reinforcement learning environments, and adversarial game-tree AI** built from first principles in **Python (PyTorch / NumPy)** and **Modern C++20**.
+Five small games whose characters learn, plan or talk for themselves. Each one takes a different approach to artificial intelligence, is written from first principles, and is measured against a fair opponent.
 
-Instead of focusing on heavy UI menus or asset pipelines, each project isolates a core **Artificial Intelligence & Machine Learning paradigm** inside a clean, headless-first simulation engine paired with a minimalist real-time telemetry visualizer.
-
----
+**[Play them in the browser](https://tedxpro.github.io/AI-Game-Studio/)**
 
 | 01: a drone that learned to fly by trial and error | 02: a squad that plans its own attack |
 | :-: | :-: |
 | [![A drone collecting cores while its sensor rays track mines and walls](./docs/media/01_raycast_arena.gif)](./01_rl_raycast_arena/README.md) | [![Three operators planning routes around enemy sightlines and winning a battle](./docs/media/02_squad_goap.gif)](./02_goap_tactical_squad/README.md) |
+| **03: a board game AI that taught itself** | **05: witnesses who talk, and never spoil the mystery** |
+| [![The trained AI winning a game of Quoridor](./docs/media/03_quoridor.gif)](./03_alphazero_quoridor/README.md) | [![Questioning witnesses while the notebook fills up](./docs/media/05_mystery_inn.gif)](./05_llm_mystery_inn/README.md) |
+
+**04: three hunters that learned to work together** (left: ordinary game enemies, right: the trained pack)
+
+[![Ordinary chasers trail behind the runner while the trained pack corners it](./docs/media/04_pack_hunters.gif)](./04_unity_pack_hunters/README.md)
 
 ---
 
-## The Three AI Pillars
+## The Projects
 
-| # | Project | Stack | Core AI / ML Algorithms | Status |
-| :-: | :--- | :--- | :--- | :-: |
-| **01** | [**Raycast Survival Arena**](./01_rl_raycast_arena/README.md) | Python 3.12, PyTorch, NumPy, Pygame-CE | Deep Q-Networks (Double DQN), Experience Replay, Polyak Target Sync, 2D LiDAR Perception | Completed |
-| **02** | [**Autonomous Tactical Squad**](./02_goap_tactical_squad/README.md) | Modern C++20, Win32 GDI | Goal-Oriented Action Planning (GOAP), Shared Blackboard, Threat-Aware A* Pathfinding | Completed |
-| **03** | [**AlphaZero-Lite Quoridor**](./03_alphazero_quoridor/README.md) | Python 3.12, PyTorch, NumPy, Pygame-CE | Monte Carlo Tree Search (PUCT), Dual-Head Policy/Value Neural Network, Self-Play RL | Planned |
+| # | Project | Approach | Written in | Measured result |
+| :-: | :--- | :--- | :--- | :--- |
+| **01** | [**Raycast Survival Arena**](./01_rl_raycast_arena/README.md) | Deep reinforcement learning (Dueling Double DQN) | Python, PyTorch | Collects 14.5 cores per flight in 500 unseen arenas; a hand-written pilot collects 14.0 but survives more often (90% against 60%) |
+| **02** | [**Autonomous Tactical Squad**](./02_goap_tactical_squad/README.md) | Goal-oriented action planning, threat-aware A\* | C++20, no libraries | Wins 47% of 500 battles as a team; the same planner without teamwork wins 12% |
+| **03** | [**AlphaZero-Lite Quoridor**](./03_alphazero_quoridor/README.md) | Self-play, Monte Carlo tree search, policy-value network | Python, PyTorch | Strongest of nine players in a tournament: scores 64% against a hand-written bot that looks four moves ahead, after 28,000 games against itself |
+| **04** | [**Pack Hunters**](./04_unity_pack_hunters/README.md) | Multi-agent reinforcement learning (PPO with a shared policy) | C#, no libraries | Catches a hand-written runner in all of 1,000 unseen arenas, on average within 7 seconds |
+| **05** | [**Mystery at the Grey Heron**](./05_llm_mystery_inn/README.md) | Language-model characters with checked answers | Python, Transformers | In 20 unseen cases, all 600 answers of the characters fit the case and keep the secret; told the secret and ordered to hide it, the same model confesses in every case |
 
 ---
 
-## Architectural Philosophy
+## How Everything Is Built
 
-All three projects follow strict studio engineering constraints documented in [**docs/ARCHITECTURE_STANDARDS.md**](./docs/ARCHITECTURE_STANDARDS.md):
+All projects follow the rules in [**docs/ARCHITECTURE_STANDARDS.md**](./docs/ARCHITECTURE_STANDARDS.md):
 
-* **Decoupled Headless Simulation (`sim/` <-> `ai/` <-> `view/`)**: Every game exposes a clean `reset()` / `step(action)` simulation core completely independent of rendering: the drone simulation runs about **50x faster than real time** without a window, and the same code drives the **60 FPS live view**.
-* **Strict <= 250 Lines Per File**: Every module maintains a single, focused responsibility under 250 lines of code.
-* **Self-Documenting Code**: Structured docstrings/Doxygen headers on every class and function, full static typing (`mypy`-ready annotations in Python, `constexpr`/`[[nodiscard]]` RAII in C++20), and **zero inline comments** inside function bodies.
-* **Live `[1]`–`[4]` Evolutionary Stage Hotkeys**: Every visualizer binds keys `1`–`4` to progressive AI milestones (from untrained/naive baseline up to the converged champion) so progression can be compared live on screen.
-* **Interactive Learning Notebooks (`notebooks/`)**: Every project pairs its clean `src/` engine with a pre-executed Jupyter Notebook containing intuitive explanations, math, sensor plots, and multi-panel progression charts.
-* **Deterministic Reproducibility**: Explicit seeded PRNGs across environments, search trees, and neural network training runs.
+* **Rules, AI and display are separate** (`sim/`, `ai/`, `view/`): every game runs without a window, which makes training and testing fast.
+* **Four stages on keys `1` to `4`**: every game lets you switch live between an untrained or simple AI and the best one.
+* **Measured on situations the AI has never seen**, with confidence intervals and a hand-written opponent wherever one makes sense. The READMEs also say where the simple solution wins.
+* **Short files**: at most 250 lines each, documented in headers, without inline comments. The tests enforce it.
+* **A notebook for each project** explains the method, shows the charts and lists the limits.
+* **Fixed seeds**: the same command gives the same result.
 
 ```mermaid
 flowchart LR
-    Sim["sim/ (Headless Environment)"] -- "Observation, Reward, Done" --> AI["ai/ (RL / GOAP / MCTS Brain)"]
-    AI -- "Action / Plan" --> Sim
-    Sim -. "State Snapshot (Optional 60 FPS)" .-> View["view/ (Minimal Telemetry Visualizer)"]
-    AI -. "Q-Values / Rays / Search Tree" .-> View
+    Sim["sim/ (rules and world)"] -- "what the AI can sense" --> AI["ai/ (network, planner, search or language model)"]
+    AI -- "action" --> Sim
+    Sim -. "state" .-> View["view/ (window)"]
+    AI -. "what the AI is thinking" .-> View
 ```
 
 ---
@@ -49,21 +55,16 @@ flowchart LR
 
 ```text
 AI-Game-Studio/
-├── docs/
-│   ├── ARCHITECTURE_STANDARDS.md   # Clean-code & modular architecture contract
-│   └── media/                      # Recordings used in the READMEs
-├── 01_rl_raycast_arena/            # Deep Reinforcement Learning + Raycast Sensors (Python / PyTorch)
-├── 02_goap_tactical_squad/         # Multi-Agent GOAP Planning + Threat-Aware A* (Modern C++20)
-├── 03_alphazero_quoridor/          # MCTS + Self-Play Policy-Value Network (Python / PyTorch)
-└── LICENSE
+├── 01_rl_raycast_arena/      # Python and PyTorch
+├── 02_goap_tactical_squad/   # C++20
+├── 03_alphazero_quoridor/    # Python and PyTorch
+├── 04_unity_pack_hunters/    # C# (.NET 8); a Unity version is in progress
+├── 05_llm_mystery_inn/       # Python and Transformers
+├── web/                      # Browser demos, plain JavaScript
+└── docs/                     # Code standards and recordings
 ```
 
----
-
-## Prerequisites
-
-* **Python Projects (`01` & `03`)**: Python 3.11+, `torch`, `numpy`, `pygame-ce`
-* **C++20 Project (`02`)**: GCC / MinGW-w64 (`g++` with `-std=c++20`)
+Every project folder has its own README with the commands to run it.
 
 ---
 

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Quoridor against a self-taught AI</title>
+<meta name="description" content="Race your pawn across the board against a neural network that learned Quoridor by playing itself.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23f2b84b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/quoridor.css">
+</head>
+<body>
+<nav class="top" aria-label="Site"><a href="index.html">AI Game Studio</a><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/03_alphazero_quoridor">Code and results</a></nav>
+<main>
+<h1>Quoridor against an AI that taught itself</h1>
+<p class="lead">Bring your pawn to the far side first. On each turn, move one step or place a wall that slows your opponent down. Walls may never close the last way through.</p>
+<div class="bar">
+  <fieldset class="choices" id="opponent">
+    <legend>Play against</legend>
+    <button type="button" data-value="1" aria-pressed="false">1 Untrained</button>
+    <button type="button" data-value="2" aria-pressed="false">2 Novice</button>
+    <button type="button" data-value="3" aria-pressed="false">3 Skilled</button>
+    <button type="button" data-value="4" aria-pressed="true">4 Champion</button>
+    <button type="button" data-value="bot" aria-pressed="false">Look-ahead bot</button>
+  </fieldset>
+</div>
+<div class="table">
+  <div class="board" id="board" role="group" aria-label="Quoridor board"></div>
+  <div class="side">
+    <p class="status" id="status" role="status"></p>
+    <div id="estimate">
+      <div class="meter" aria-hidden="true"><i id="meter" style="width:50%"></i></div>
+      <p class="ends"><span>The AI gives itself <b id="chance">50%</b></span></p>
+    </div>
+    <dl>
+      <dt>Your walls left</dt><dd id="your-walls">3</dd>
+      <dt>Opponent's walls left</dt><dd id="ai-walls">3</dd>
+      <dt>Wins, you : opponent</dt><dd id="wins">0 : 0</dd>
+    </dl>
+    <label><input type="checkbox" id="show-thoughts"> Show what the AI looked at</label>
+    <div class="bar">
+      <button type="button" class="main" id="new-game">New game</button>
+      <button type="button" id="swap">Swap sides</button>
+    </div>
+  </div>
+</div>
+<section class="story">
+  <div><h2>How it thinks</h2><p>A small neural network suggests promising moves and guesses who is winning. A tree search then plays out 200 possible continuations and picks the move it trusts most. All of it runs in your browser.</p></div>
+  <div><h2>How it learned</h2><p>Nobody showed it a single game. It started with random weights, played against itself and learned from the results. The four stages are snapshots from that training. It also found out that moving second is a big advantage on this small board: swap sides to try it.</p></div>
+  <div><h2>The look-ahead bot</h2><p>A classic hand-written opponent for comparison: it tries every line three moves deep and compares how far both pawns still have to walk.</p></div>
+</section>
+</main>
+<script type="module" src="js/quoridor/play.js"></script>
+</body>
+</html>

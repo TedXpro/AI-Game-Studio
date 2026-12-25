@@ -12,6 +12,7 @@ add_library(squad_core STATIC
     src/ai/goap_planner.cpp
     src/ai/squad_controller.cpp
     src/ai/tournament.cpp
+    src/ai/replay_export.cpp
 )
 target_include_directories(squad_core PUBLIC include)
 
