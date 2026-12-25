@@ -26,7 +26,7 @@ Five small games whose characters learn, plan or talk for themselves. Each one t
 | **02** | [**Autonomous Tactical Squad**](./02_goap_tactical_squad/README.md) | Goal-oriented action planning, threat-aware A\* | C++20, no libraries | Wins 47% of 500 battles as a team; the same planner without teamwork wins 12% |
 | **03** | [**AlphaZero-Lite Quoridor**](./03_alphazero_quoridor/README.md) | Self-play, Monte Carlo tree search, policy-value network | Python, PyTorch | Strongest of nine players in a tournament: scores 64% against a hand-written bot that looks four moves ahead, after 28,000 games against itself |
 | **04** | [**Pack Hunters**](./04_unity_pack_hunters/README.md) | Multi-agent reinforcement learning (PPO with a shared policy) | C#, Unity; no machine learning library | Catches a hand-written runner in all of 1,000 unseen arenas, on average within 7 seconds |
-| **05** | [**Mystery at the Grey Heron**](./05_llm_mystery_inn/README.md) | Language-model characters with checked answers | Python, Transformers | In 20 unseen cases, all 600 answers of the characters fit the case and keep the secret; told the secret and ordered to hide it, the same model confesses in every case |
+| **05** | [**Mystery at the Grey Heron**](./05_llm_mystery_inn/README.md) | Language-model characters with checked answers | Python, Transformers | In 20 unseen cases, all 600 answers of the characters fit the case, and the secret stayed safe in all 80 attempts to get it out; told the secret and ordered to hide it, the same model confesses in every case |
 
 ---
 
