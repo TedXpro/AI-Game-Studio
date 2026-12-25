@@ -1,0 +1,12 @@
+@font-face {
+  font-family: "Cinzel Variable"; font-weight: 400 900; font-display: swap;
+  src: url(../fonts/cinzel-latin-wght-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond Variable"; font-weight: 300 700; font-display: swap;
+  src: url(../fonts/cormorant-garamond-latin-wght-normal.woff2) format("woff2");
+}
+@font-face {
+  font-family: "Plus Jakarta Sans Variable"; font-weight: 200 800; font-display: swap;
+  src: url(../fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2");
+}
