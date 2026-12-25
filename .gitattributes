@@ -4,3 +4,6 @@
 *.bytes binary
 *.gif binary
 *.ipynb linguist-documentation
+*.asset text eol=lf
+*.meta text eol=lf
+*.unity text eol=lf

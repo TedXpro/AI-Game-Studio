@@ -1,0 +1,5 @@
+{
+    "name": "PackHunters.Core",
+    "rootNamespace": "PackHunters.Core",
+    "noEngineReferences": true
+}
