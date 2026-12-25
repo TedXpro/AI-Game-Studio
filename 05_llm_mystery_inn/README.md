@@ -63,6 +63,8 @@ An answer takes a few seconds on a processor. The game uses a CUDA graphics card
 | **F5** | Open a new case |
 | **Accuse** | Name the thief and end the case |
 
+**How to solve a case:** the thief lies about the hour of the theft and claims to have been alone somewhere else. Everybody else always tells the truth. Look for two people who were together in a place where a third claims to have been alone at the same hour. Somebody who admits a visit to the scene at another hour is only a false trail. After the accusation, the notebook marks the lie in red and the statements against it in green.
+
 ---
 
 ## How It Works

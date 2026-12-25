@@ -39,16 +39,14 @@ def draw_headline(
     case = game.case
     title = f"Who took the {case.treasure} from the {case.scene}?"
     theme.write(surface, fonts.title, title, theme.INK, (24, 18))
-    line = f"{game.questions_left} questions left. Somebody lies about one hour."
-    if game.accused:
-        line = (
-            f"{'Solved!' if game.solved else f'It was not {game.accused}.'} {case.thief} was in the "
-            f"{case.scene} at {case.hour}, not in the {case.false_alibi}. Press F5 for a new case."
-        )
+    line = game.verdict() if game.accused else (
+        f"{game.questions_left} questions left. The thief lies about the hour of the theft. "
+        "Everybody else always tells the truth."
+    )
     color = theme.QUIET if not game.accused else theme.GREEN if game.solved else theme.RED
     theme.write(surface, fonts.normal, line, color, (24, 58))
-    theme.write(surface, fonts.small, f"Stage {stage}: {STAGES[stage]}", theme.AMBER, (880, 22))
-    theme.write(surface, fonts.small, status, theme.QUIET, (880, 44))
+    theme.write(surface, fonts.small, f"Stage {stage}: {STAGES[stage]}", theme.AMBER, (880, 14))
+    theme.write(surface, fonts.small, status, theme.QUIET, (880, 34))
 
 
 def draw_people(
@@ -85,18 +83,31 @@ def draw_conversation(
         lines.append((f"{selected} is thinking...", theme.AMBER, True))
     if not lines:
         lines.append((f"Ask {selected} something, or click an hour in the notebook.", theme.QUIET, False))
+        warning = f"Admitting a visit to the {game.case.scene} proves nothing: the thief hides theirs."
+        lines.append((warning, theme.QUIET, False))
     for i, (line, color, indented) in enumerate(lines[-13:]):
         x = CHAT.x + (38 if indented else 18)
         theme.write(surface, fonts.normal, line, color, (x, CHAT.y + 14 + 27 * i))
     pygame.draw.rect(surface, theme.PANEL, INPUT, border_radius=8)
     pygame.draw.rect(surface, theme.AMBER if game.can_ask else theme.LINE, INPUT, 1, border_radius=8)
     cursor = "|" if pygame.time.get_ticks() % 1000 < 500 else ""
-    text, color = (typed + cursor, theme.INK) if typed else (f"Type a question for {selected}", theme.QUIET)
+    text, color = (typed + cursor, theme.INK) if typed else (_input_hint(game, selected), theme.QUIET)
     theme.write(surface, fonts.normal, text, color, (INPUT.x + 16, INPUT.y + 9))
 
 
+def _input_hint(game: Investigation, selected: str) -> str:
+    """Tells what the player can do while the text field is empty."""
+    if game.accused:
+        return "The case is closed. Press F5 for a new one."
+    return f"Type a question for {selected}" if game.can_ask else "No questions left. Accuse somebody."
+
+
 def draw_notebook(surface: pygame.Surface, fonts: theme.Fonts, game: Investigation) -> None:
-    """Draws what everybody claimed; empty cells can be clicked to ask."""
+    """Draws what everybody claimed; empty cells can be clicked to ask.
+
+    Once the case is closed, the lie is framed in red and the statements against it in green.
+    """
+    clues = game.clues() if game.accused else {}
     for column, hour in enumerate(HOURS):
         cell = note_cell(0, column)
         theme.write(surface, fonts.small, f"At {hour}", theme.QUIET, (cell.x + 4, NOTES.y))
@@ -105,11 +116,15 @@ def draw_notebook(surface: pygame.Surface, fonts: theme.Fonts, game: Investigati
         theme.write(surface, fonts.small, person, theme.PERSON_COLORS[person], (NOTES.x + 4, y))
         for column, hour in enumerate(HOURS):
             cell = note_cell(row, column)
-            note = game.notes.get((person, hour))
+            is_clue = person in clues and hour == game.case.hour
+            note = clues[person] if is_clue else game.notes.get((person, hour))
             if note is None:
                 theme.button(surface, fonts.small, cell, "ask", enabled=game.can_ask)
                 continue
             pygame.draw.rect(surface, theme.PANEL, cell, border_radius=8)
+            if is_clue:
+                frame = theme.RED if person == game.case.thief else theme.GREEN
+                pygame.draw.rect(surface, frame, cell, 2, border_radius=8)
             company = "" if note.companions is None else ", ".join(sorted(note.companions)) or "alone"
             text = f"{note.place}: {company}" if company else note.place
             while fonts.small.size(text)[0] > cell.width - 12:

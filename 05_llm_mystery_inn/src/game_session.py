@@ -6,7 +6,7 @@ from collections import defaultdict
 import random
 
 from src.ai.dialogue import Reply, Request
-from src.ai.knowledge import understand
+from src.ai.knowledge import join_names, understand
 from src.ai.language import to_statement
 from src.sim.case import Statement
 from src.sim.case_builder import build_case
@@ -73,3 +73,19 @@ class Investigation:
     def accuse(self, name: str) -> None:
         """Ends the investigation with an accusation."""
         self.accused = name
+
+    def verdict(self) -> str:
+        """Names the thief after the accusation and explains the clue that proves it."""
+        case = self.case
+        opening = "Solved!" if self.solved else f"It was {case.thief}, not {self.accused}."
+        if not case.witnesses:
+            return f"{opening} Only {case.thief}, at {case.hour}, could have taken it unseen."
+        return (
+            f"{opening} {case.thief} claimed to be alone in the {case.false_alibi} at {case.hour}, "
+            f"but {join_names(list(case.witnesses))} were there and did not see {case.thief}."
+        )
+
+    def clues(self) -> dict[str, Statement]:
+        """Returns the thief's lie and the statements against it, by speaker."""
+        speakers = (self.case.thief, *self.case.witnesses)
+        return {speaker: self.case.statement(speaker, self.case.hour) for speaker in speakers}

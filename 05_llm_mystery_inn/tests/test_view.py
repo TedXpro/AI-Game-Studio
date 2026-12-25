@@ -13,7 +13,7 @@ os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 from src.ai.background import BackgroundSpeaker
 from src.game_session import QUESTIONS_PER_CASE, Investigation
 from src.sim.case import HOURS, PEOPLE
-from src.view import panels
+from src.view import panels, theme
 from src.view.window import GameWindow
 
 
@@ -56,6 +56,33 @@ def test_clicking_the_notebook_fills_it(window: GameWindow) -> None:
     window.click(panels.accuse_button(PEOPLE.index(window.game.case.thief)).center)
     window.draw()
     assert window.game.solved
+
+
+def test_the_ending_explains_the_clue(window: GameWindow) -> None:
+    """Accuses the wrong person in a case where innocent people visited the scene."""
+    window.game.open_case(23576)
+    window.game.accuse("Tomas")
+    assert window.game.verdict() == (
+        "It was Edda, not Tomas. Edda claimed to be alone in the stable at ten, "
+        "but Tomas and Ruben were there and did not see Edda."
+    )
+    window.draw()
+    cells = {name: panels.note_cell(PEOPLE.index(name), 2) for name in PEOPLE}
+    frames = {name: window.surface.get_at((cell.centerx, cell.y))[:3] for name, cell in cells.items()}
+    assert frames["Edda"] == theme.RED
+    assert frames["Tomas"] == frames["Ruben"] == theme.GREEN
+    assert frames["Mira"] not in (theme.RED, theme.GREEN)
+
+
+def test_every_ending_fits_into_the_window(window: GameWindow) -> None:
+    """Measures the explanation of many cases, including one without witnesses."""
+    kinds = set()
+    for seed in (*range(1000), 1598):
+        window.game.open_case(seed)
+        window.game.accuse(next(name for name in PEOPLE if name != window.game.case.thief))
+        assert window.fonts.normal.size(window.game.verdict())[0] <= panels.SIZE[0] - 48
+        kinds.add(len(window.game.case.witnesses))
+    assert kinds == {0, 2, 3}
 
 
 def test_typing_asks_and_digits_choose_the_stage(window: GameWindow) -> None:

@@ -40,6 +40,11 @@ class Case:
     false_alibi: str
     whereabouts: Mapping[tuple[str, str], str]
 
+    @property
+    def witnesses(self) -> tuple[str, ...]:
+        """Names everybody who really was where the thief claims to have been alone."""
+        return tuple(p for p in PEOPLE if self.whereabouts[p, self.hour] == self.false_alibi)
+
     def lies_about(self, person: str, hour: str) -> bool:
         """Tells whether a person hides the truth about an hour."""
         return person == self.thief and hour == self.hour
