@@ -26,6 +26,23 @@ jobs:
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest -v
 
+  quoridor:
+    name: 03 AlphaZero-Lite Quoridor (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 03_alphazero_quoridor
+    env:
+      SDL_VIDEODRIVER: dummy
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -v
+
   tactical-squad-core:
     name: 02 Tactical squad core (C++20, Linux)
     runs-on: ubuntu-latest
