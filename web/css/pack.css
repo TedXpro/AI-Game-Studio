@@ -1,6 +1,6 @@
-:root { --accent: var(--red); }
 .hunt { max-width: 960px; }
-.hunt canvas { touch-action: none; border: 2px solid #5b6e82; }
-.pads { display: none; justify-content: flex-end; margin-top: .4rem; }
+.hunt canvas { touch-action: none; }
+.pads { display: none; justify-content: flex-end; margin-top: 8px; }
 .pads button { min-width: 120px; min-height: 64px; touch-action: none; user-select: none; }
+
 @media (pointer: coarse) { .pads { display: flex; } }

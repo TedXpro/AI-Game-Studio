@@ -2,7 +2,7 @@
  * @file The hunting page: the player collects relics while a pack of hunters closes in.
  */
 
-import { connectChoices, connectStageKeys } from "../shared/load.js";
+import { connectChoices, connectStageKeys, isOnScreen } from "../shared/load.js";
 import { DIRECTIONS, HuntArena, RULES } from "./arena.js";
 import { DirectPack, TrainedPack } from "./brains.js";
 import { Controls } from "./controls.js";
@@ -104,7 +104,8 @@ connectChoices(choices, async (name) => {
 connectStageKeys(choices);
 find("#next").addEventListener("click", () => prepare(true));
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && state === "over" && !event.target.closest("button, a")) prepare(true);
+  if (event.key !== "Enter" || state !== "over" || !isOnScreen(canvas)) return;
+  if (!event.target.closest("button, a")) prepare(true);
 });
 
 prepare(false);

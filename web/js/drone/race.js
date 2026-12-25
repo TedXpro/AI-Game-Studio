@@ -2,7 +2,8 @@
  * @file The race page: the player and a computer pilot fly the same room side by side.
  */
 
-import { connectChoices, connectStageKeys, loadJson, loadWeights } from "../shared/load.js";
+import { COLORS } from "../shared/colors.js";
+import { connectChoices, connectStageKeys, isOnScreen, loadJson, loadWeights } from "../shared/load.js";
 import { Arena, ARENA } from "./arena.js";
 import { capture, drawArena } from "./draw.js";
 import { HumanPilot, NetworkPilot, RulePilot } from "./pilots.js";
@@ -50,8 +51,8 @@ class Lane {
 }
 
 const human = new HumanPilot();
-const player = new Lane("player", human, "#58b8f0", false);
-const rival = new Lane("rival", new RulePilot(), "#4fd0a0", true);
+const player = new Lane("player", human, COLORS.sky, false);
+const rival = new Lane("rival", new RulePilot(), COLORS.mint, true);
 const pilots = new Map([["rules", new RulePilot()]]);
 let seed = Math.floor(Math.random() * 1e6);
 let running = false;
@@ -119,7 +120,7 @@ function steer(control, pressed) {
 for (const [type, pressed] of [["keydown", true], ["keyup", false]]) {
   document.addEventListener(type, (event) => {
     const control = KEYS[event.key];
-    if (!control) return;
+    if (!control || (pressed && !isOnScreen(player.canvas))) return;
     event.preventDefault();
     steer(control, pressed);
   });

@@ -5,38 +5,199 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Outrun the trained pack</title>
 <meta name="description" content="Collect relics while three hunters that learned to work together close in.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23f4617a'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f8f7f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23a87b2b'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/guide.css">
 <link rel="stylesheet" href="css/pack.css">
 </head>
 <body>
-<nav class="top" aria-label="Site"><a href="index.html">AI Game Studio</a><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/04_unity_pack_hunters">Code and results</a></nav>
+<nav class="site" aria-label="Site">
+  <a href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 8 2 14l3-6-3-6z"/></svg>AI Game Studio</a>
+  <div><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/04_unity_pack_hunters">Code</a><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a></div>
+</nav>
 <main>
 <h1>Outrun a pack that learned to hunt together</h1>
-<p class="lead">You are faster than any single hunter, so they have to cut you off. Move with the arrow keys or WASD, dash with the space bar. On a phone, drag on the arena.</p>
+<p class="lead">You are faster than any single hunter, so they have to cut you off. Move with the arrow keys or WASD, dash with the space bar. On a phone, drag on the arena. Below the game, you can read <a href="#game">how it works</a>.</p>
 <div class="bar">
   <fieldset class="choices" id="pack-choice">
     <legend>Hunted by</legend>
-    <button type="button" data-value="1" aria-pressed="false">1 Untrained</button>
-    <button type="button" data-value="2" aria-pressed="false">2 Novice</button>
-    <button type="button" data-value="3" aria-pressed="false">3 Skilled</button>
-    <button type="button" data-value="4" aria-pressed="true">4 Champion</button>
-    <button type="button" data-value="direct" aria-pressed="false">Simple chasers</button>
+    <div class="options">
+      <button type="button" data-value="1" aria-pressed="false">1 Untrained</button>
+      <button type="button" data-value="2" aria-pressed="false">2 Novice</button>
+      <button type="button" data-value="3" aria-pressed="false">3 Skilled</button>
+      <button type="button" data-value="4" aria-pressed="true">4 Champion</button>
+      <button type="button" data-value="direct" aria-pressed="false">Simple chasers</button>
+    </div>
   </fieldset>
   <button type="button" class="main" id="next">Next arena</button>
 </div>
 <p class="status" id="status" role="status">Loading the pack.</p>
 <figure class="hunt">
-  <canvas id="arena" width="950" height="600" role="img" aria-label="The arena with you, three hunters, pillars and relics"></canvas>
+  <canvas class="arena" id="arena" width="950" height="600" role="img" aria-label="The arena with you, three hunters, pillars and relics"></canvas>
   <figcaption><b id="relics"></b><b id="clock"></b></figcaption>
   <div class="pads"><button type="button" id="dash">Dash</button></div>
 </figure>
-<section class="story">
-  <div><h2>One brain, three hunters</h2><p>All three hunters run the same small network, each from its own point of view. Nobody gives orders, and no rule says who should block and who should chase.</p></div>
-  <div><h2>How they learned</h2><p>By reinforcement learning against a runner that was learning at the same time. The training code, including the network and its gradients, is plain C#.</p></div>
-  <div><h2>How good they are</h2><p>In 1,000 new arenas, the champion caught a hand-written runner every time, in 7 seconds on average. Hunters that simply run at their target caught it in 30% of rounds. You have one advantage the hunters never saw in training: the dash.</p></div>
+<div class="guide">
+<nav class="contents" aria-label="How it works">
+  <p>How it works</p>
+  <ol><li><a href="#game">The game</a></li><li><a href="#senses">What a hunter senses</a></li><li><a href="#choice">How the pack decides</a></li><li><a href="#training">How it learned</a></li><li><a href="#results">How good it is</a></li><li><a href="#limits">What is still weak</a></li></ol>
+</nav>
+<div>
+<section class="chapter" id="game">
+  <h2>The game</h2>
+  <p>You collect golden relics in an arena with six pillars while three hunters chase you. Two relics are always on the field. With ten relics you escape, one touch by a hunter ends the round, and after a minute the time is up.</p>
+  <p>You run 6 units per second and a hunter only 4.6. A hunter that simply follows you never reaches you. The pack has to cut you off, and that takes more than one of them.</p>
+  <dl class="facts">
+    <div><dt>Arena</dt><dd>38 × 24</dd></div>
+    <div><dt>Your speed</dt><dd>6.0 per second</dd></div>
+    <div><dt>A hunter's speed</dt><dd>4.6 per second</dd></div>
+    <div><dt>Relics to escape</dt><dd>10</dd></div>
+  </dl>
 </section>
+<section class="chapter" id="senses">
+  <h2>What a hunter senses</h2>
+  <p>Each hunter gets 28 numbers, ten times per second. They describe the arena as seen from its own position.</p>
+  <figure class="plate">
+    <svg class="picture" viewBox="0 0 720 420" role="img" aria-label="One hunter with arrows to the runner, both teammates and both relics, and eight short feelers that measure free space">
+<rect x="1" y="1" width="718" height="418" rx="4" fill="#f3f0ea" stroke="#d0a03a"/>
+<circle cx="437" cy="107" r="30" fill="#b9ae9d" stroke="#8e6e3e" stroke-width="1.5"/>
+<circle cx="168" cy="150" r="34" fill="#b9ae9d" stroke="#8e6e3e" stroke-width="1.5"/>
+<circle cx="560" cy="330" r="28" fill="#b9ae9d" stroke="#8e6e3e" stroke-width="1.5"/>
+<path d="M350.0 214.0L466.0 214.0" stroke="#1c1c1e" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 5"/><circle cx="466.0" cy="214.0" r="4" fill="#1c1c1e" fill-opacity=".6"/>
+<path d="M344.1 228.1L426.2 310.2" stroke="#1c1c1e" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 5"/><circle cx="426.2" cy="310.2" r="4" fill="#1c1c1e" fill-opacity=".6"/>
+<path d="M330.0 234.0L330.0 350.0" stroke="#1c1c1e" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 5"/><circle cx="330.0" cy="350.0" r="4" fill="#1c1c1e" fill-opacity=".6"/>
+<path d="M315.9 228.1L233.8 310.2" stroke="#1c1c1e" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 5"/><circle cx="233.8" cy="310.2" r="4" fill="#1c1c1e" fill-opacity=".6"/>
+<path d="M310.0 214.0L194.0 214.0" stroke="#1c1c1e" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 5"/><circle cx="194.0" cy="214.0" r="4" fill="#1c1c1e" fill-opacity=".6"/>
+<path d="M315.9 199.9L233.8 117.8" stroke="#1c1c1e" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 5"/><circle cx="233.8" cy="117.8" r="4" fill="#1c1c1e" fill-opacity=".6"/>
+<path d="M330.0 194.0L330.0 78.0" stroke="#1c1c1e" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 5"/><circle cx="330.0" cy="78.0" r="4" fill="#1c1c1e" fill-opacity=".6"/>
+<path d="M344.1 199.9L415.8 128.2" stroke="#1c1c1e" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="3 5"/><circle cx="415.8" cy="128.2" r="4" fill="#1c1c1e" fill-opacity=".6"/>
+<path d="M351.9 212.1L581.1 192.5" stroke="#2b7fd4" stroke-width="3.4" fill="none"/><path d="M592.1 191.5l-11.5 6.5l-0.9 -11.0z" fill="#2b7fd4"/>
+<path d="M318.3 195.4L252.5 90.3" stroke="#c43d2f" stroke-width="2" fill="none"/><path d="M246.6 80.9l11.0 7.2l-9.3 5.8z" fill="#c43d2f"/>
+<path d="M310.4 224.1L147.6 307.8" stroke="#c43d2f" stroke-width="2" fill="none"/><path d="M137.8 312.9l8.2 -10.4l5.0 9.8z" fill="#c43d2f"/>
+<path d="M350.6 206.4L634.7 101.4" stroke="#8e6e3e" stroke-width="2" fill="none"/><path d="M645.0 97.5l-9.3 9.3l-3.8 -10.3z" fill="#8e6e3e"/>
+<path d="M326.2 235.7L304.5 358.4" stroke="#8e6e3e" stroke-width="2" fill="none"/><path d="M302.6 369.2l-3.3 -12.8l10.8 1.9z" fill="#8e6e3e"/>
+<path transform="translate(236 64) rotate(25)" d="M17 0L-12 12L-6 0L-12 -12z" fill="#c43d2f"/>
+<path transform="translate(120 322) rotate(-20)" d="M17 0L-12 12L-6 0L-12 -12z" fill="#c43d2f"/>
+<path transform="translate(330 214) rotate(-5)" d="M17 0L-12 12L-6 0L-12 -12z" fill="#1c1c1e"/>
+<circle cx="610" cy="190" r="12" fill="#2b7fd4"/>
+<circle cx="660" cy="92" r="9" fill="#d0a03a" stroke="#8e6e3e" stroke-width="1.5"/>
+<circle cx="300" cy="384" r="9" fill="#d0a03a" stroke="#8e6e3e" stroke-width="1.5"/>
+<text x="306" y="205" text-anchor="end" stroke="#f3f0ea" stroke-width="5" paint-order="stroke" stroke-linejoin="round" font-weight="600">this hunter</text>
+<text x="610" y="224" text-anchor="middle" stroke="#f3f0ea" stroke-width="5" paint-order="stroke" stroke-linejoin="round" font-weight="600">the runner</text>
+<text x="214" y="58" text-anchor="end" stroke="#f3f0ea" stroke-width="5" paint-order="stroke" stroke-linejoin="round" font-weight="600">teammate</text>
+<text x="120" y="356" text-anchor="middle" stroke="#f3f0ea" stroke-width="5" paint-order="stroke" stroke-linejoin="round" font-weight="600">teammate</text>
+<text x="660" y="74" text-anchor="middle" stroke="#f3f0ea" stroke-width="5" paint-order="stroke" stroke-linejoin="round" font-weight="600">relic</text>
+<text x="318" y="390" text-anchor="start" stroke="#f3f0ea" stroke-width="5" paint-order="stroke" stroke-linejoin="round" font-weight="600">relic</text>
+</svg>
+    <figcaption>Arrows stand for direction and distance. For the runner and the teammates, the hunter also knows how they are moving. The dotted feelers measure free space and stop at pillars and walls.</figcaption>
+  </figure>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">Numbers</th><th scope="col">What they tell the hunter</th></tr></thead>
+    <tbody>
+      <tr><td>4</td><td>Its own place in the arena and its own speed</td></tr>
+      <tr><td>4</td><td>Where the runner is and how it moves</td></tr>
+      <tr><td>8</td><td>Where the two teammates are and how they move, the nearest one first</td></tr>
+      <tr><td>8</td><td>How much free space there is in eight directions, up to 8 units</td></tr>
+      <tr><td>4</td><td>Where the two relics are, because that is where the runner wants to go</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section class="chapter" id="choice">
+  <h2>How the pack decides</h2>
+  <p>All three hunters use the same small network. They only differ in what they sense: the hunter behind you gets other numbers than the one in front of you, and so it does something else. There is no leader, and the hunters send each other no messages.</p>
+  <figure class="plate">
+    <ol class="flow">
+      <li class="pair"><div><b>Hunter 1</b><span>its own 28 numbers</span></div><div><b>Hunter 2</b><span>its own 28 numbers</span></div><div><b>Hunter 3</b><span>its own 28 numbers</span></div></li>
+      <li><b>One shared network</b><span>Two layers of 64 neurons, 6,601 weights in total. It runs once for every hunter.</span></li>
+      <li class="pair"><div><b>Move 1</b><span>one of nine</span></div><div><b>Move 2</b><span>one of nine</span></div><div><b>Move 3</b><span>one of nine</span></div></li>
+    </ol>
+    <figcaption>The nine moves are the eight directions and standing still.</figcaption>
+  </figure>
+</section>
+<section class="chapter" id="training">
+  <h2>How it learned</h2>
+  <p>The pack and a runner learned at the same time, each trying to beat the other. Both started with random weights. The method is called PPO: after each round of play, moves that turned out better than expected become a little more likely, and the others a little less.</p>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">What happens</th><th scope="col">Every hunter</th><th scope="col">The runner</th></tr></thead>
+    <tbody>
+      <tr><td>The runner is caught</td><td>+10</td><td>−6</td></tr>
+      <tr><td>The runner escapes with ten relics</td><td>−5</td><td>+5</td></tr>
+      <tr><td>A relic is collected</td><td>−0.5</td><td>+4</td></tr>
+      <tr><td>Every decision, so that nobody waits</td><td>−0.02</td><td>−0.02</td></tr>
+      <tr><td>Getting closer</td><td>a little for closing in on the runner</td><td>a little for approaching a relic</td></tr>
+    </tbody>
+  </table></div>
+  <p>A catch pays all three hunters the same, no matter who touches the runner. Blocking an exit is therefore worth as much as the final grab.</p>
+  <figure class="plate">
+    <ol class="flow">
+      <li><b>Play</b><span>256 arenas run at once, with 64 decisions in each.</span></li>
+      <li><b>Compare</b><span>A second network says what to expect. Was the move better or worse than that?</span></li>
+      <li><b>Adjust</b><span>Good moves become more likely. Small steps keep the behaviour from tipping over.</span></li>
+      <li><b>Remember</b><span>Every 20 rounds, a copy of both sides joins the list of older opponents.</span></li>
+    </ol>
+    <p class="again"><span>600 rounds in 18 minutes on four threads</span></p>
+  </figure>
+  <p>The training code uses no machine learning library. The network, its gradients and the optimizer are plain C#, and a test compares the gradients with a slow but simple numerical calculation.</p>
+  <h3>Who plays against whom</h3>
+  <p>If both sides only ever met the newest version of each other, they could forget how to handle simple opponents. That's why the arenas mix five kinds of matches.</p>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">Match</th><th scope="col">Share of the matches</th></tr></thead>
+    <tbody>
+      <tr class="mine"><td>Newest pack against newest runner</td><td class="amount" style="--v:1">40%</td></tr>
+      <tr><td>Newest pack against a hand-written runner</td><td class="amount" style="--v:.375">15%</td></tr>
+      <tr><td>Newest pack against older runners</td><td class="amount" style="--v:.375">15%</td></tr>
+      <tr><td>Newest runner against hand-written packs</td><td class="amount" style="--v:.5">20%</td></tr>
+      <tr><td>Newest runner against older packs</td><td class="amount" style="--v:.25">10%</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Progress during the training</h3>
+  <figure class="plate">
+    <div data-chart="hunters-catches"></div>
+    <figcaption>Every 20 rounds, the pack hunted the same hand-written runner in 200 arenas. For a long time almost nothing happens. Then it goes quickly: after round 60 the pack catches 9% of the runners, after round 100 it catches 90%.</figcaption>
+  </figure>
+  <figure class="plate">
+    <div data-chart="hunters-speed"></div>
+    <figcaption>From then on, the pack mainly becomes faster. The curve starts at round 80, because before that there were too few catches to measure.</figcaption>
+  </figure>
+</section>
+<section class="chapter" id="results">
+  <h2>How good it is</h2>
+  <p>Every pack hunted in the same 1,000 arenas, which were never used in training. The champion had met neither of these two runners: the hand-written one follows other rules than the one in training, and the trained one comes from a separate training run.</p>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">Pack</th><th scope="col">Catches the hand-written runner</th><th scope="col">Seconds</th><th scope="col">Catches a trained runner</th></tr></thead>
+    <tbody>
+      <tr><td>1 Untrained</td><td class="amount" style="--v:.001">0.1%</td><td>–</td><td>12.1%</td></tr>
+      <tr><td>2 Novice</td><td class="amount" style="--v:.357">35.7%</td><td>26.9</td><td>32.4%</td></tr>
+      <tr><td>3 Skilled</td><td class="amount" style="--v:.937">93.7%</td><td>19.8</td><td>45.6%</td></tr>
+      <tr class="mine"><td>4 Champion</td><td class="amount" style="--v:1">100%</td><td>6.9</td><td>99.7%</td></tr>
+      <tr><td>Rules: run straight at it</td><td class="amount" style="--v:.303">30.3%</td><td>17.0</td><td>15.5%</td></tr>
+      <tr><td>Rules: flank it</td><td class="amount" style="--v:.994">99.4%</td><td>13.9</td><td>23.2%</td></tr>
+    </tbody>
+  </table></div>
+  <p>Running straight at the player is how enemies in many games behave, and it fails here. The flanking rules were a serious attempt to solve the problem by hand. They are almost as reliable against the simple runner, but take twice as long, and the trained runner escapes them most of the time.</p>
+  <p>One result was a surprise. The champion doesn't surround its prey more than the flanking rules do. It wins by closing in faster and driving the runner into a corner.</p>
+</section>
+<section class="chapter" id="limits">
+  <h2>What is still weak</h2>
+  <ul class="bullets">
+    <li>All these numbers come from computer runners, and people play differently. You also have a dash, which the hunters never met in training.</li>
+    <li>The network expects exactly two teammates and two relics. Any other number would need a new training.</li>
+    <li>The training was run twice and worked both times. That is too little to say how often it succeeds.</li>
+  </ul>
+  <p><a href="https://github.com/TedXpro/AI-Game-Studio/blob/main/04_unity_pack_hunters/notebooks/04_pack_hunters_guide.ipynb">The notebook</a> compares the routes of all four packs, and <a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/04_unity_pack_hunters">the code</a> includes a 3D version for Unity.</p>
+</section>
+</div>
+</div>
 </main>
+<footer class="foot"><div>
+  <p>Built by Yohannes Woldeyes</p>
+  <span><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a><a href="https://github.com/TedXpro/AI-Game-Studio">All code and results</a></span>
+</div></footer>
 <script type="module" src="js/pack/hunt.js"></script>
+<script type="module" src="js/guide/guide.js"></script>
 </body>
 </html>

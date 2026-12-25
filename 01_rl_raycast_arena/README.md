@@ -4,6 +4,8 @@ An autonomous 2D survival and target-interception environment where a **Scout Dr
 
 ![The champion drone collecting cores while its sensor rays track mines and walls](../docs/media/01_raycast_arena.gif)
 
+**[Race it in the browser](https://tedxpro.github.io/AI-Game-Studio/drone.html)**
+
 ---
 
 ## AI & Machine Learning Concepts

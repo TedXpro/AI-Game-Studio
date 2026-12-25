@@ -161,7 +161,7 @@ export class Board {
     const share = thoughts.get(cell) ?? 0;
     button.textContent = share >= 0.03 ? `${Math.round(100 * share)}%` : "";
     const tint = Math.round(Math.min(70, 100 * share));
-    button.style.background = share >= 0.03 ? `color-mix(in srgb, var(--ai) ${tint}%, #2a3746)` : "";
+    button.style.background = share >= 0.03 ? `color-mix(in srgb, var(--ai) ${tint}%, var(--cell))` : "";
   }
 
   /** Describes a button, including who stands on a cell. */

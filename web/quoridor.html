@@ -5,27 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Play Quoridor against a self-taught AI</title>
 <meta name="description" content="Race your pawn across the board against a neural network that learned Quoridor by playing itself.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23f2b84b'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f8f7f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23a87b2b'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/guide.css">
 <link rel="stylesheet" href="css/quoridor.css">
 </head>
 <body>
-<nav class="top" aria-label="Site"><a href="index.html">AI Game Studio</a><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/03_alphazero_quoridor">Code and results</a></nav>
+<nav class="site" aria-label="Site">
+  <a href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 8 2 14l3-6-3-6z"/></svg>AI Game Studio</a>
+  <div><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/03_alphazero_quoridor">Code</a><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a></div>
+</nav>
 <main>
 <h1>Quoridor against an AI that taught itself</h1>
-<p class="lead">Bring your pawn to the far side first. On each turn, move one step or place a wall that slows your opponent down. Walls may never close the last way through.</p>
+<p class="lead">Bring your pawn to the far side first. On each turn, move one step or place a wall that slows your opponent down. Walls may never close the last way through. Below the game, you can read <a href="#game">how it works</a>.</p>
 <div class="bar">
   <fieldset class="choices" id="opponent">
     <legend>Play against</legend>
-    <button type="button" data-value="1" aria-pressed="false">1 Untrained</button>
-    <button type="button" data-value="2" aria-pressed="false">2 Novice</button>
-    <button type="button" data-value="3" aria-pressed="false">3 Skilled</button>
-    <button type="button" data-value="4" aria-pressed="true">4 Champion</button>
-    <button type="button" data-value="bot" aria-pressed="false">Look-ahead bot</button>
+    <div class="options">
+      <button type="button" data-value="1" aria-pressed="false">1 Untrained</button>
+      <button type="button" data-value="2" aria-pressed="false">2 Novice</button>
+      <button type="button" data-value="3" aria-pressed="false">3 Skilled</button>
+      <button type="button" data-value="4" aria-pressed="true">4 Champion</button>
+      <button type="button" data-value="bot" aria-pressed="false">Look-ahead bot</button>
+    </div>
   </fieldset>
 </div>
 <div class="table">
-  <div class="board" id="board" role="group" aria-label="Quoridor board"></div>
+  <div class="board"><div class="squares" id="board" role="group" aria-label="Quoridor board"></div></div>
   <div class="side">
     <p class="status" id="status" role="status"></p>
     <div id="estimate">
@@ -44,12 +54,264 @@
     </div>
   </div>
 </div>
-<section class="story">
-  <div><h2>How it thinks</h2><p>A small neural network suggests promising moves and guesses who is winning. A tree search then plays out 200 possible continuations and picks the move it trusts most. All of it runs in your browser.</p></div>
-  <div><h2>How it learned</h2><p>Nobody showed it a single game. It started with random weights, played against itself and learned from the results. The four stages are snapshots from that training. It also found out that moving second is a big advantage on this small board: swap sides to try it.</p></div>
-  <div><h2>The look-ahead bot</h2><p>A classic hand-written opponent for comparison: it tries every line three moves deep and compares how far both pawns still have to walk.</p></div>
+<div class="guide">
+<nav class="contents" aria-label="How it works">
+  <p>How it works</p>
+  <ol><li><a href="#game">The game</a></li><li><a href="#network">Its instinct</a></li><li><a href="#search">Its calculation</a></li><li><a href="#training">How it learned</a></li><li><a href="#results">How good it is</a></li><li><a href="#limits">What is still open</a></li></ol>
+</nav>
+<div>
+<section class="chapter" id="game">
+  <h2>The game</h2>
+  <p>Two pawns start on opposite sides, and whoever reaches the far side first wins. On every turn you either move or place a wall. This is a small version of the board game: 5 × 5 cells and three walls each, where the original has 9 × 9 cells and ten walls.</p>
+  <div class="rules">
+    <figure><svg class="board-picture" viewBox="0 0 244 244" role="img" aria-label="A pawn and the three cells it can reach">
+<rect width="244" height="244" rx="4" fill="#e4dccd" stroke="#d0a03a"/><g transform="translate(7 7)">
+<rect x="0" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="0" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="0" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="0" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="0" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<circle cx="67" cy="211" r="6" fill="none" stroke="#c1902f" stroke-width="2.4"/>
+<circle cx="163" cy="211" r="6" fill="none" stroke="#c1902f" stroke-width="2.4"/>
+<circle cx="115" cy="163" r="6" fill="none" stroke="#c1902f" stroke-width="2.4"/>
+<circle cx="115" cy="211" r="12.5" fill="#c1902f"/>
+<circle cx="115" cy="19" r="12.5" fill="#3a6db3"/>
+</g>
+</svg><h3>Move</h3><p>One step up, down, left or right, but not through walls.</p></figure>
+    <figure><svg class="board-picture" viewBox="0 0 244 244" role="img" aria-label="A wall between the two pawns">
+<rect width="244" height="244" rx="4" fill="#e4dccd" stroke="#d0a03a"/><g transform="translate(7 7)">
+<rect x="0" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="0" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="0" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="0" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="0" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="95" y="87.5" width="88" height="7" rx="1.5" fill="#c1902f"/>
+<circle cx="115" cy="163" r="12.5" fill="#c1902f"/>
+<circle cx="115" cy="67" r="12.5" fill="#3a6db3"/>
+</g>
+</svg><h3>Place a wall</h3><p>It is two cells long. It may make the way longer, but never close the last one.</p></figure>
+    <figure><svg class="board-picture" viewBox="0 0 244 244" role="img" aria-label="A pawn jumping over the other one">
+<rect width="244" height="244" rx="4" fill="#e4dccd" stroke="#d0a03a"/><g transform="translate(7 7)">
+<rect x="0" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="0" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="0" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="48" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="0" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="96" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="0" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="144" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="0" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="48" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="96" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="144" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<rect x="192" y="192" width="38" height="38" rx="3" fill="#fffefb"/>
+<circle cx="67" cy="163" r="6" fill="none" stroke="#c1902f" stroke-width="2.4"/>
+<circle cx="163" cy="163" r="6" fill="none" stroke="#c1902f" stroke-width="2.4"/>
+<circle cx="115" cy="211" r="6" fill="none" stroke="#c1902f" stroke-width="2.4"/>
+<circle cx="115" cy="67" r="6" fill="none" stroke="#c1902f" stroke-width="2.4"/>
+<path d="M115.0 149.0L115.0 82.0" stroke="#8e6e3e" stroke-width="2.4" fill="none"/><path d="M115.0 71.0l5.5 12.0l-11.0 -0.0z" fill="#8e6e3e"/>
+<circle cx="115" cy="163" r="12.5" fill="#c1902f"/>
+<circle cx="115" cy="115" r="12.5" fill="#3a6db3"/>
+</g>
+</svg><h3>Jump</h3><p>If the other pawn stands right in front of you, you may jump over it.</p></figure>
+  </div>
+  <dl class="facts">
+    <div><dt>Board</dt><dd>5 × 5 cells</dd></div>
+    <div><dt>Walls</dt><dd>3 each</dd></div>
+    <div><dt>Possible actions</dt><dd>57</dd></div>
+    <div><dt>Longest game</dt><dd>60 moves</dd></div>
+  </dl>
 </section>
+<section class="chapter" id="network">
+  <h2>Its instinct: a neural network</h2>
+  <p>The first half of the AI answers two questions about a position at a glance, much like an experienced player does before calculating anything.</p>
+  <figure class="plate">
+    <ol class="flow">
+      <li><b>The board</b><span>Seven layers of 5 × 5 numbers: both pawns, the walls, the walls left and the length of the game</span></li>
+      <li><b>Small network</b><span>Three residual blocks with 48 channels, 146,350 weights in total</span></li>
+      <li class="pair"><div><b>Which moves?</b><span>A share for each of the 57 actions</span></div><div><b>Who wins?</b><span>A number from −1 (lost) to +1 (won)</span></div></li>
+    </ol>
+    <figcaption>The network always sees the board from the side of the player whose turn it is, so it only has to learn the game once.</figcaption>
+  </figure>
+</section>
+<section class="chapter" id="search">
+  <h2>Its calculation: a tree search</h2>
+  <p>The second half checks the instinct by looking ahead. Before every move, the AI plays through 200 possible continuations in its head. This is called Monte Carlo tree search.</p>
+  <figure class="plate">
+    <svg class="picture" viewBox="0 0 720 376" role="img" aria-label="Search tree: of 200 look-aheads, 132 went into the first move, 49 into the second and 19 into the third">
+<path d="M360 40C360 90 180 90 180 140" fill="none" stroke="#c5a059" stroke-width="10.9"/>
+<path d="M360 40C360 90 420 90 420 140" fill="none" stroke="#cfc6b7" stroke-width="5.0"/>
+<path d="M360 40C360 90 600 90 600 140" fill="none" stroke="#cfc6b7" stroke-width="2.9"/>
+<path d="M180 140C180 190 90 190 90 240" fill="none" stroke="#c5a059" stroke-width="7.8"/>
+<path d="M180 140C180 190 270 190 270 240" fill="none" stroke="#cfc6b7" stroke-width="4.6"/>
+<path d="M420 140C420 190 380 190 380 240" fill="none" stroke="#cfc6b7" stroke-width="3.6"/>
+<path d="M420 140C420 190 470 190 470 240" fill="none" stroke="#cfc6b7" stroke-width="2.8"/>
+<path d="M90 240C90 290 40 290 40 340" fill="none" stroke="#c5a059" stroke-width="5.8"/>
+<path d="M90 240C90 290 150 290 150 340" fill="none" stroke="#cfc6b7" stroke-width="3.4"/>
+<circle cx="360" cy="40" r="25" fill="#f6ebd1" stroke="#8e6e3e" stroke-width="2"/>
+<text x="360" y="41" text-anchor="middle" class="count">200</text>
+<circle cx="180" cy="140" r="25" fill="#f6ebd1" stroke="#8e6e3e" stroke-width="2"/>
+<text x="180" y="141" text-anchor="middle" class="count">132</text>
+<circle cx="420" cy="140" r="25" fill="#fffefb" stroke="#b9ae9d" stroke-width="2"/>
+<text x="420" y="141" text-anchor="middle" class="count">49</text>
+<circle cx="600" cy="140" r="25" fill="#fffefb" stroke="#b9ae9d" stroke-width="2"/>
+<text x="600" y="141" text-anchor="middle" class="count">19</text>
+<circle cx="90" cy="240" r="25" fill="#f6ebd1" stroke="#8e6e3e" stroke-width="2"/>
+<text x="90" y="241" text-anchor="middle" class="count">88</text>
+<circle cx="270" cy="240" r="25" fill="#fffefb" stroke="#b9ae9d" stroke-width="2"/>
+<text x="270" y="241" text-anchor="middle" class="count">43</text>
+<circle cx="380" cy="240" r="25" fill="#fffefb" stroke="#b9ae9d" stroke-width="2"/>
+<text x="380" y="241" text-anchor="middle" class="count">30</text>
+<circle cx="470" cy="240" r="25" fill="#fffefb" stroke="#b9ae9d" stroke-width="2"/>
+<text x="470" y="241" text-anchor="middle" class="count">18</text>
+<circle cx="40" cy="340" r="25" fill="#f6ebd1" stroke="#8e6e3e" stroke-width="2"/>
+<text x="40" y="341" text-anchor="middle" class="count">60</text>
+<circle cx="150" cy="340" r="25" fill="#fffefb" stroke="#b9ae9d" stroke-width="2"/>
+<text x="150" y="341" text-anchor="middle" class="count">27</text>
+<text x="398" y="46" text-anchor="start">200 look-aheads</text>
+<text x="140" y="112" text-anchor="end" font-weight="600">played</text>
+<text x="600" y="194" text-anchor="middle" class="soft">rarely tried</text>
+<text x="188" y="345" text-anchor="start" class="soft">three moves ahead</text>
+</svg>
+    <figcaption>An example. The numbers say how often the search went through each position. Promising moves are followed again and again, weak ones are soon dropped. In the end, the AI plays the move it visited most often.</figcaption>
+  </figure>
+  <figure class="plate">
+    <ol class="flow">
+      <li><b>Follow</b><span>Walk down the tree, always along the move with the best score.</span></li>
+      <li><b>Judge</b><span>At a new position, ask the network for good moves and for the likely winner.</span></li>
+      <li><b>Report</b><span>Carry the judgement back up and update every position on the way.</span></li>
+    </ol>
+    <p class="again"><span>200 times per move</span></p>
+  </figure>
+  <h3>The score of a move during the search</h3>
+  <p class="formula">score = average result + 1.6 · network's share · √(1 + visits of the position) / (1 + visits of the move)</p>
+  <p>The first part prefers moves that went well so far. The second part is large for moves that the network likes and that were rarely tried, so the search keeps exploring. It shrinks with every visit.</p>
+  <p>Tick “Show what the AI looked at” next to the board to see these visits for every answer of the AI.</p>
+</section>
+<section class="chapter" id="training">
+  <h2>How it learned</h2>
+  <p>It got the rules and nothing else: no example games, no advice and no hand-written strategy. It started with random weights and played against itself. This recipe is known from AlphaZero, here built from scratch in a small size.</p>
+  <figure class="plate">
+    <ol class="flow">
+      <li><b>Play itself</b><span>280 games per round with 100 look-aheads per move, plus some random noise so that it tries new things.</span></li>
+      <li><b>Collect</b><span>Every position is stored with what the search preferred and who won in the end.</span></li>
+      <li><b>Learn</b><span>The network practises to predict both, using the games of the last 12 rounds.</span></li>
+      <li><b>Prove it</b><span>The new version plays the best one so far. It needs 55% of the points to take over.</span></li>
+    </ol>
+    <p class="again"><span>100 rounds, 28,000 games, 3 hours</span></p>
+  </figure>
+  <p>The search is better than the network alone. By learning what the search found, the network improves, and with a better network the search improves as well. 34 of the 100 new versions passed the test and became the new champion.</p>
+  <h3>Progress during the training</h3>
+  <figure class="plate">
+    <div data-chart="quoridor-strength"></div>
+    <figcaption>After every round, the newest version played 60 games against the same hand-written bot, which looks two moves ahead. After 12 rounds it won 43% of the points, at the end about 80%.</figcaption>
+  </figure>
+  <h3>What it found out: go second</h3>
+  <figure class="plate">
+    <div data-chart="quoridor-first"></div>
+    <figcaption>For 61 rounds, the advantage swings back and forth. From round 62 on, the first player won fewer than one game in five, and in the last ten rounds only 9%. On this small board, waiting for the other player's first step seems to be a big advantage. Press “Swap sides” to try it.</figcaption>
+  </figure>
+</section>
+<section class="chapter" id="results">
+  <h2>How good it is</h2>
+  <p>Nine players met in a tournament. Every pair played 200 games from 100 random openings, each opening once from both sides. The Elo rating sums up all results, with random play set to 0.</p>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">Player</th><th scope="col">Elo rating</th><th scope="col">Champion's score against it</th></tr></thead>
+    <tbody>
+      <tr class="mine"><td>4 Champion</td><td class="amount" style="--v:1">1254</td><td></td></tr>
+      <tr><td>Bot, 4 moves ahead</td><td class="amount" style="--v:.933">1170</td><td>64%</td></tr>
+      <tr><td>Bot, 3 moves ahead</td><td class="amount" style="--v:.889">1115</td><td>70%</td></tr>
+      <tr><td>Bot, 2 moves ahead</td><td class="amount" style="--v:.81">1016</td><td>77%</td></tr>
+      <tr><td>Bot, 1 move ahead</td><td class="amount" style="--v:.775">972</td><td>84%</td></tr>
+      <tr><td>3 Skilled</td><td class="amount" style="--v:.706">885</td><td>91%</td></tr>
+      <tr><td>2 Novice</td><td class="amount" style="--v:.499">626</td><td>97%</td></tr>
+      <tr><td>1 Untrained</td><td class="amount" style="--v:.046">58</td><td>100%</td></tr>
+      <tr><td>Random moves</td><td class="amount" style="--v:0">0</td><td>100%</td></tr>
+    </tbody>
+  </table></div>
+  <p>The hand-written bots try every line up to a fixed depth and compare how far both pawns still have to walk. The champion is the strongest of the nine, but it doesn't win every game, partly because some random openings are already lost.</p>
+  <h3>Instinct or calculation?</h3>
+  <p>To see how much each half contributes, the champion played the bot that looks three moves ahead with different numbers of look-aheads.</p>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">Look-aheads per move</th><th scope="col">Champion's score</th></tr></thead>
+    <tbody>
+      <tr><td>None, network only</td><td class="amount" style="--v:.45">45%</td></tr>
+      <tr><td>25</td><td class="amount" style="--v:.61">61%</td></tr>
+      <tr><td>100</td><td class="amount" style="--v:.685">69%</td></tr>
+      <tr class="mine"><td>200, as on this page</td><td class="amount" style="--v:.71">71%</td></tr>
+    </tbody>
+  </table></div>
+  <p>The network alone nearly keeps up with a bot that calculates three moves ahead.</p>
+</section>
+<section class="chapter" id="limits">
+  <h2>What is still open</h2>
+  <ul class="bullets">
+    <li>The board is small. The original size would need far more training, and these results don't say how well that would go.</li>
+    <li>The opponents were my own bots. The champion hasn't been measured against strong players or other programs.</li>
+    <li>The advantage of going second is not proven. That would take a complete search of all positions.</li>
+  </ul>
+  <p><a href="https://github.com/TedXpro/AI-Game-Studio/blob/main/03_alphazero_quoridor/notebooks/03_alphazero_guide.ipynb">The notebook</a> shows every pairing of the tournament, and <a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/03_alphazero_quoridor">the code</a> can repeat the whole training.</p>
+</section>
+</div>
+</div>
 </main>
+<footer class="foot"><div>
+  <p>Built by Yohannes Woldeyes</p>
+  <span><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a><a href="https://github.com/TedXpro/AI-Game-Studio">All code and results</a></span>
+</div></footer>
 <script type="module" src="js/quoridor/play.js"></script>
+<script type="module" src="js/guide/guide.js"></script>
 </body>
 </html>

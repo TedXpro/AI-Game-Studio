@@ -5,30 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Watch a squad plan its attack</title>
 <meta name="description" content="Replays of a squad whose members plan their own actions, recorded from the C++ engine.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23f2b84b'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f8f7f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23a87b2b'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/guide.css">
 <link rel="stylesheet" href="css/squad.css">
 </head>
 <body>
-<nav class="top" aria-label="Site"><a href="index.html">AI Game Studio</a><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/02_goap_tactical_squad">Code and results</a></nav>
+<nav class="site" aria-label="Site">
+  <a href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 8 2 14l3-6-3-6z"/></svg>AI Game Studio</a>
+  <div><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/02_goap_tactical_squad">Code</a><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a></div>
+</nav>
 <main>
 <h1>A squad that plans its own attack</h1>
-<p class="lead">Three soldiers face four raiders. Nobody scripts their moves: each one works out a plan from its goal and the situation. Compare the four stages in the same battle.</p>
+<p class="lead">Three soldiers face four raiders. Nobody scripts their moves: each one works out a plan from its goal and the situation. Compare the four stages in the same battle, and read below <a href="#game">how it works</a>.</p>
 <div class="bar">
   <fieldset class="choices" id="stage">
     <legend>Stage</legend>
-    <button type="button" data-value="1" aria-pressed="false">1 Blind patrol</button>
-    <button type="button" data-value="2" aria-pressed="false">2 Direct rush</button>
-    <button type="button" data-value="3" aria-pressed="false">3 Planning alone</button>
-    <button type="button" data-value="4" aria-pressed="true">4 Planning together</button>
+    <div class="options">
+      <button type="button" data-value="1" aria-pressed="false">1 Blind patrol</button>
+      <button type="button" data-value="2" aria-pressed="false">2 Direct rush</button>
+      <button type="button" data-value="3" aria-pressed="false">3 Planning alone</button>
+      <button type="button" data-value="4" aria-pressed="true">4 Planning together</button>
+    </div>
   </fieldset>
   <select id="seed" aria-label="Battle"></select>
 </div>
 <p class="status" id="status" role="status">Loading the battles.</p>
 <div class="field">
   <div>
-    <canvas id="battle" width="672" height="432" role="img" aria-label="Battlefield seen from above"></canvas>
-    <div class="bar">
+    <canvas class="arena" id="battle" width="672" height="432" role="img" aria-label="Battlefield seen from above"></canvas>
+    <div class="bar replay">
       <button type="button" class="main" id="play">Play</button>
       <input class="scrub" type="range" id="time" min="0" value="0" aria-label="Time in the battle">
       <label><input type="checkbox" id="danger" checked> Danger</label>
@@ -37,17 +47,297 @@
   </div>
   <ul class="crew" id="crew" aria-label="The squad"></ul>
 </div>
-<section class="story">
-  <div><h2>Battles won, out of 500</h2><div class="tally">
-    <span>Blind patrol</span><i style="width:0%"></i><b>0%</b>
-    <span>Direct rush</span><i style="width:0%"></i><b>0%</b>
-    <span>Planning alone</span><i style="width:24.9%"></i><b>12%</b>
-    <span>Planning together</span><i style="width:100%"></i><b>47%</b>
-  </div></div>
-  <div><h2>What changes at stage 4</h2><p>The soldiers share what they see, agree on one target, marked with a yellow frame, and take different ways around it. The red areas are where raiders can shoot, and routes avoid them.</p></div>
-  <div><h2>These are recordings</h2><p>The game itself is written in C++ and runs on Windows. This page replays battles exactly as the engine fought them, tick by tick.</p></div>
+<div class="guide">
+<nav class="contents" aria-label="How it works">
+  <p>How it works</p>
+  <ol><li><a href="#game">The battle</a></li><li><a href="#planning">How a soldier decides</a></li><li><a href="#routes-chapter">Safe routes</a></li><li><a href="#teamwork">How they work together</a></li><li><a href="#results">How good it is</a></li><li><a href="#limits">What is still weak</a></li></ol>
+</nav>
+<div>
+<section class="chapter" id="game">
+  <h2>The battle</h2>
+  <p>Three soldiers attack a compound held by four raiders, on a map of 28 × 18 tiles. They win if all four raiders are down within 220 ticks. The raiders patrol, chase and shoot, and they outnumber the squad.</p>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">Soldier</th><th scope="col">Health</th><th scope="col">Sees</th><th scope="col">Damage</th><th scope="col">Good at</th></tr></thead>
+    <tbody>
+      <tr><td>Scout</td><td>90</td><td>14 tiles</td><td>25</td><td>Finding raiders early</td></tr>
+      <tr><td>Vanguard</td><td>135</td><td>10 tiles</td><td>28</td><td>Taking hits</td></tr>
+      <tr><td>Medic</td><td>100</td><td>11 tiles</td><td>20</td><td>Healing teammates, four times</td></tr>
+      <tr><td>Raider</td><td>105</td><td>10 tiles</td><td>24</td><td></td></tr>
+    </tbody>
+  </table></div>
+  <p>Nothing in this game was trained. It shows the other classic way to give characters a mind of their own: planning. The game is written in C++, and this page replays battles exactly as the engine fought them.</p>
 </section>
+<section class="chapter" id="planning">
+  <h2>How a soldier decides</h2>
+  <p>A soldier sums up its situation in 13 facts that are either true or false, such as “has ammunition” or “is behind cover”. It picks the most urgent goal and then searches for the cheapest sequence of actions that reaches it. The method is called goal-oriented action planning, or GOAP.</p>
+  <figure class="plate">
+    <ol class="flow">
+      <li><b>Look</b><span>Turn the situation into 13 facts.</span></li>
+      <li><b>Choose a goal</b><span>Survive, help a teammate, get ammunition, take out a raider, or search the area, in this order.</span></li>
+      <li><b>Plan</b><span>Find the cheapest actions that lead to the goal.</span></li>
+      <li><b>Act</b><span>Do only the first step of the plan.</span></li>
+    </ol>
+    <p class="again"><span>again at every tick</span></p>
+    <figcaption>Because every soldier plans again at every tick, a plan is dropped as soon as the situation changes.</figcaption>
+  </figure>
+  <h3>Try the planner</h3>
+  <p>Change what the soldier knows and watch the plan change. This is the same planner as in the C++ engine: a test compares both in all 2,048 situations.</p>
+  <div class="plate trial">
+    <form id="facts">
+      <fieldset><legend>The enemy</legend>
+        <label><input type="checkbox" name="knowsRaider" checked> Knows where a raider is</label>
+        <label><input type="checkbox" name="raiderInSight"> Has it in sight and in range</label>
+        <label><input type="checkbox" name="coverNearby" checked> Cover is within reach</label>
+        <label><input type="checkbox" name="inCover"> Is behind cover</label></fieldset>
+      <fieldset><legend>Itself</legend>
+        <label><input type="checkbox" name="hasAmmo" checked> Has ammunition</label>
+        <label><input type="checkbox" name="ammoNearby" checked> Ammunition lies on the map</label>
+        <label><input type="checkbox" name="wounded"> Is badly wounded</label>
+        <label><input type="checkbox" name="medkitNearby" checked> A medkit lies on the map</label></fieldset>
+      <fieldset><legend>Its teammate</legend>
+        <label><input type="checkbox" name="mateWounded"> A teammate is wounded</label>
+        <label><input type="checkbox" name="nextToMate"> Stands next to the teammate</label>
+        <label><input type="checkbox" name="hasMedicine" checked> Carries medicine</label></fieldset>
+    </form>
+    <div class="answer" role="status">
+      <p class="label">Goal</p>
+      <p class="goal" id="goal"></p>
+      <p class="label">Plan</p>
+      <ol id="plan"></ol>
+      <p class="quiet" id="total"></p>
+    </div>
+  </div>
+  <h3>All actions and their prices</h3>
+  <p>The planner knows nothing about tactics. It only knows what each action needs, what it changes and what it costs. Shooting without cover is so expensive that a soldier only does it when there is no better way.</p>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">Action</th><th scope="col">Needs</th><th scope="col">Result</th><th scope="col">Cost</th></tr></thead>
+    <tbody>
+      <tr><td>Heal teammate</td><td>Medicine, wounded teammate next to it</td><td>Teammate is healed</td><td>1.0</td></tr>
+      <tr><td>Take cover</td><td>Known raider, cover within reach</td><td>Is behind cover</td><td>1.4</td></tr>
+      <tr><td>Fire from cover</td><td>Raider in sight, ammunition, cover</td><td>Raider is down</td><td>1.5</td></tr>
+      <tr><td>Use medkit</td><td>Badly wounded, medkit on the map</td><td>No longer badly wounded</td><td>2.0</td></tr>
+      <tr><td>Route to ally</td><td>Medicine, wounded teammate</td><td>Stands next to the teammate</td><td>2.0</td></tr>
+      <tr><td>Recon sweep</td><td>Nothing</td><td>Area is searched</td><td>2.0</td></tr>
+      <tr><td>Flank enemy</td><td>Known raider, ammunition</td><td>Raider is in sight</td><td>2.2</td></tr>
+      <tr><td>Resupply ammo</td><td>Ammunition on the map</td><td>Has ammunition</td><td>2.5</td></tr>
+      <tr><td>Exposed fire</td><td>Raider in sight, ammunition</td><td>Raider is down</td><td>9.5</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section class="chapter" id="routes-chapter">
+  <h2>Safe routes</h2>
+  <p>To carry out a step, a soldier has to walk somewhere. The route is found with A*, which searches for the cheapest path. Here, cheap doesn't mean short: tiles that a raider can shoot at cost more, and tiles beside a wall cost a little less.</p>
+  <figure class="plate">
+    <svg class="picture" viewBox="0 0 680 360" role="img" aria-label="A map with a raider and the red area it can shoot at. The shortest route crosses the area, the safe route walks around it behind the walls">
+<rect width="680" height="360" rx="4" fill="#e4dccd"/>
+<rect x="1" y="1" width="38" height="38" fill="#fffefb"/>
+<rect x="41" y="1" width="38" height="38" fill="#fffefb"/>
+<rect x="81" y="1" width="38" height="38" fill="#fffefb"/>
+<rect x="121" y="1" width="38" height="38" fill="#fffefb"/>
+<rect x="161" y="1" width="38" height="38" fill="#fffefb"/>
+<rect x="201" y="1" width="38" height="38" fill="#fffefb"/>
+<rect x="241" y="1" width="38" height="38" fill="#fffefb"/>
+<rect x="281" y="1" width="38" height="38" fill="#f1c4bd"/>
+<rect x="320" y="0" width="40" height="40" fill="#b9ae9d"/>
+<rect x="361" y="1" width="38" height="38" fill="#f1c4bd"/>
+<rect x="401" y="1" width="38" height="38" fill="#f1c4bd"/>
+<rect x="441" y="1" width="38" height="38" fill="#f1c4bd"/>
+<rect x="481" y="1" width="38" height="38" fill="#f1c4bd"/>
+<rect x="521" y="1" width="38" height="38" fill="#fffefb"/>
+<rect x="561" y="1" width="38" height="38" fill="#fffefb"/>
+<rect x="601" y="1" width="38" height="38" fill="#fffefb"/>
+<rect x="641" y="1" width="38" height="38" fill="#fffefb"/>
+<rect x="1" y="41" width="38" height="38" fill="#fffefb"/>
+<rect x="41" y="41" width="38" height="38" fill="#fffefb"/>
+<rect x="81" y="41" width="38" height="38" fill="#fffefb"/>
+<rect x="121" y="41" width="38" height="38" fill="#fffefb"/>
+<rect x="160" y="40" width="40" height="40" fill="#b9ae9d"/>
+<rect x="201" y="41" width="38" height="38" fill="#fffefb"/>
+<rect x="241" y="41" width="38" height="38" fill="#f1c4bd"/>
+<rect x="281" y="41" width="38" height="38" fill="#f1c4bd"/>
+<rect x="321" y="41" width="38" height="38" fill="#f1c4bd"/>
+<rect x="361" y="41" width="38" height="38" fill="#f1c4bd"/>
+<rect x="401" y="41" width="38" height="38" fill="#f1c4bd"/>
+<rect x="441" y="41" width="38" height="38" fill="#f1c4bd"/>
+<rect x="480" y="40" width="40" height="40" fill="#b9ae9d"/>
+<rect x="521" y="41" width="38" height="38" fill="#fffefb"/>
+<rect x="561" y="41" width="38" height="38" fill="#fffefb"/>
+<rect x="601" y="41" width="38" height="38" fill="#fffefb"/>
+<rect x="641" y="41" width="38" height="38" fill="#fffefb"/>
+<rect x="1" y="81" width="38" height="38" fill="#fffefb"/>
+<rect x="41" y="81" width="38" height="38" fill="#fffefb"/>
+<rect x="81" y="81" width="38" height="38" fill="#fffefb"/>
+<rect x="121" y="81" width="38" height="38" fill="#fffefb"/>
+<rect x="160" y="80" width="40" height="40" fill="#b9ae9d"/>
+<rect x="201" y="81" width="38" height="38" fill="#fffefb"/>
+<rect x="241" y="81" width="38" height="38" fill="#fffefb"/>
+<rect x="281" y="81" width="38" height="38" fill="#f1c4bd"/>
+<rect x="321" y="81" width="38" height="38" fill="#f1c4bd"/>
+<rect x="361" y="81" width="38" height="38" fill="#f1c4bd"/>
+<rect x="401" y="81" width="38" height="38" fill="#f1c4bd"/>
+<rect x="441" y="81" width="38" height="38" fill="#f1c4bd"/>
+<rect x="480" y="80" width="40" height="40" fill="#b9ae9d"/>
+<rect x="521" y="81" width="38" height="38" fill="#fffefb"/>
+<rect x="561" y="81" width="38" height="38" fill="#f1c4bd"/>
+<rect x="601" y="81" width="38" height="38" fill="#f1c4bd"/>
+<rect x="641" y="81" width="38" height="38" fill="#fffefb"/>
+<rect x="1" y="121" width="38" height="38" fill="#fffefb"/>
+<rect x="41" y="121" width="38" height="38" fill="#fffefb"/>
+<rect x="81" y="121" width="38" height="38" fill="#fffefb"/>
+<rect x="121" y="121" width="38" height="38" fill="#fffefb"/>
+<rect x="160" y="120" width="40" height="40" fill="#b9ae9d"/>
+<rect x="201" y="121" width="38" height="38" fill="#fffefb"/>
+<rect x="241" y="121" width="38" height="38" fill="#fffefb"/>
+<rect x="281" y="121" width="38" height="38" fill="#fffefb"/>
+<rect x="320" y="120" width="40" height="40" fill="#b9ae9d"/>
+<rect x="361" y="121" width="38" height="38" fill="#f1c4bd"/>
+<rect x="401" y="121" width="38" height="38" fill="#f1c4bd"/>
+<rect x="441" y="121" width="38" height="38" fill="#f1c4bd"/>
+<rect x="481" y="121" width="38" height="38" fill="#f1c4bd"/>
+<rect x="521" y="121" width="38" height="38" fill="#f1c4bd"/>
+<rect x="561" y="121" width="38" height="38" fill="#f1c4bd"/>
+<rect x="601" y="121" width="38" height="38" fill="#f1c4bd"/>
+<rect x="641" y="121" width="38" height="38" fill="#f1c4bd"/>
+<rect x="1" y="161" width="38" height="38" fill="#fffefb"/>
+<rect x="41" y="161" width="38" height="38" fill="#fffefb"/>
+<rect x="81" y="161" width="38" height="38" fill="#fffefb"/>
+<rect x="121" y="161" width="38" height="38" fill="#fffefb"/>
+<rect x="161" y="161" width="38" height="38" fill="#fffefb"/>
+<rect x="201" y="161" width="38" height="38" fill="#fffefb"/>
+<rect x="241" y="161" width="38" height="38" fill="#fffefb"/>
+<rect x="281" y="161" width="38" height="38" fill="#fffefb"/>
+<rect x="320" y="160" width="40" height="40" fill="#b9ae9d"/>
+<rect x="361" y="161" width="38" height="38" fill="#f1c4bd"/>
+<rect x="401" y="161" width="38" height="38" fill="#f1c4bd"/>
+<rect x="441" y="161" width="38" height="38" fill="#f1c4bd"/>
+<rect x="481" y="161" width="38" height="38" fill="#f1c4bd"/>
+<rect x="521" y="161" width="38" height="38" fill="#f1c4bd"/>
+<rect x="561" y="161" width="38" height="38" fill="#f1c4bd"/>
+<rect x="601" y="161" width="38" height="38" fill="#f1c4bd"/>
+<rect x="641" y="161" width="38" height="38" fill="#fffefb"/>
+<rect x="1" y="201" width="38" height="38" fill="#fffefb"/>
+<rect x="41" y="201" width="38" height="38" fill="#fffefb"/>
+<rect x="81" y="201" width="38" height="38" fill="#fffefb"/>
+<rect x="121" y="201" width="38" height="38" fill="#fffefb"/>
+<rect x="161" y="201" width="38" height="38" fill="#fffefb"/>
+<rect x="201" y="201" width="38" height="38" fill="#fffefb"/>
+<rect x="241" y="201" width="38" height="38" fill="#fffefb"/>
+<rect x="281" y="201" width="38" height="38" fill="#fffefb"/>
+<rect x="320" y="200" width="40" height="40" fill="#b9ae9d"/>
+<rect x="361" y="201" width="38" height="38" fill="#f1c4bd"/>
+<rect x="401" y="201" width="38" height="38" fill="#f1c4bd"/>
+<rect x="441" y="201" width="38" height="38" fill="#f1c4bd"/>
+<rect x="481" y="201" width="38" height="38" fill="#f1c4bd"/>
+<rect x="521" y="201" width="38" height="38" fill="#f1c4bd"/>
+<rect x="561" y="201" width="38" height="38" fill="#f1c4bd"/>
+<rect x="601" y="201" width="38" height="38" fill="#fffefb"/>
+<rect x="641" y="201" width="38" height="38" fill="#fffefb"/>
+<rect x="1" y="241" width="38" height="38" fill="#fffefb"/>
+<rect x="41" y="241" width="38" height="38" fill="#fffefb"/>
+<rect x="81" y="241" width="38" height="38" fill="#fffefb"/>
+<rect x="121" y="241" width="38" height="38" fill="#fffefb"/>
+<rect x="160" y="240" width="40" height="40" fill="#b9ae9d"/>
+<rect x="201" y="241" width="38" height="38" fill="#fffefb"/>
+<rect x="241" y="241" width="38" height="38" fill="#fffefb"/>
+<rect x="281" y="241" width="38" height="38" fill="#fffefb"/>
+<rect x="321" y="241" width="38" height="38" fill="#f1c4bd"/>
+<rect x="361" y="241" width="38" height="38" fill="#f1c4bd"/>
+<rect x="401" y="241" width="38" height="38" fill="#f1c4bd"/>
+<rect x="440" y="240" width="40" height="40" fill="#b9ae9d"/>
+<rect x="480" y="240" width="40" height="40" fill="#b9ae9d"/>
+<rect x="521" y="241" width="38" height="38" fill="#f1c4bd"/>
+<rect x="561" y="241" width="38" height="38" fill="#fffefb"/>
+<rect x="601" y="241" width="38" height="38" fill="#fffefb"/>
+<rect x="641" y="241" width="38" height="38" fill="#fffefb"/>
+<rect x="1" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="41" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="81" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="121" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="160" y="280" width="40" height="40" fill="#b9ae9d"/>
+<rect x="201" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="241" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="281" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="321" y="281" width="38" height="38" fill="#f1c4bd"/>
+<rect x="361" y="281" width="38" height="38" fill="#f1c4bd"/>
+<rect x="401" y="281" width="38" height="38" fill="#f1c4bd"/>
+<rect x="441" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="481" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="521" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="561" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="601" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="641" y="281" width="38" height="38" fill="#fffefb"/>
+<rect x="1" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="41" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="81" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="121" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="161" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="201" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="241" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="281" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="321" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="361" y="321" width="38" height="38" fill="#f1c4bd"/>
+<rect x="401" y="321" width="38" height="38" fill="#f1c4bd"/>
+<rect x="441" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="481" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="521" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="561" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="601" y="321" width="38" height="38" fill="#fffefb"/>
+<rect x="641" y="321" width="38" height="38" fill="#fffefb"/>
+<path d="M60 180L100 180L140 180L180 180L220 180L260 180L300 180L300 220L300 260L340 260L380 260L420 260L420 220L460 220L500 220L540 220L580 220L620 220L620 180" fill="none" stroke="#6a655d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 9"/>
+<path d="M60 180L100 180L140 180L180 180L180 220L220 220L220 260L220 300L220 340L260 340L300 340L340 340L380 340L420 340L460 340L460 300L500 300L540 300L580 300L620 300L620 260L620 220L620 180" fill="none" stroke="#2b7fd4" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M420.0 125.0l15 15l-15 15l-15 -15z" fill="#c43d2f"/>
+<circle cx="60.0" cy="180.0" r="14" fill="#2b7fd4"/><text class="count" x="60.0" y="181.0" text-anchor="middle" style="fill:#fffefb;font-size:17px">S</text>
+<rect x="607.0" y="167.0" width="26" height="26" fill="#fffefb" stroke="#8e6e3e" stroke-width="3"/>
+</svg>
+    <figcaption>The red tiles are in the raider's line of fire. The shortest route, dotted, takes 18 steps, and 9 of them are in danger. The safe route in blue takes 22 steps, and only 3 are in danger. This example was calculated with the game's own prices.</figcaption>
+  </figure>
+  <p class="formula">price of a tile = 1 + 5 · danger − 0.25 beside cover</p>
+  <p>Danger grows with the number of raiders that can hit the tile, up to 1, and cover against a raider lowers its part to about a third. A soldier that plans alone uses the factor 1 where the team uses 5, so it takes more risks. A test compares 28,239 routes with a simpler method that is known to be right.</p>
+</section>
+<section class="chapter" id="teamwork">
+  <h2>How they work together</h2>
+  <p>At stage 3 every soldier plans alone. Stage 4 uses the same planner and adds a shared memory, called a blackboard. It is cleared and filled again at every tick.</p>
+  <figure class="plate">
+    <ol class="flow">
+      <li><b>Three pairs of eyes</b><span>Whatever one soldier sees, it writes on the board.</span></li>
+      <li><b>One shared board</b><span>Seen raiders, one common target, tiles that are taken, and the teammate who needs help most</span></li>
+      <li><b>Three matching plans</b><span>All shoot at the same raider, nobody runs to the same cover, and the medic goes to the weakest teammate.</span></li>
+    </ol>
+    <figcaption>The common target is a raider who is weak and close. In the battle above it has a frame.</figcaption>
+  </figure>
+</section>
+<section class="chapter" id="results">
+  <h2>How good it is</h2>
+  <p>Every stage fought the same 500 battles.</p>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">Stage</th><th scope="col">Battles won</th><th scope="col">Soldiers left</th><th scope="col">Raiders down</th></tr></thead>
+    <tbody>
+      <tr><td>1 Blind patrol</td><td class="amount" style="--v:0">0%</td><td>1.8 of 3</td><td>1.3 of 4</td></tr>
+      <tr><td>2 Direct rush</td><td class="amount" style="--v:0">0%</td><td>0.0 of 3</td><td>1.9 of 4</td></tr>
+      <tr><td>3 Planning alone</td><td class="amount" style="--v:.249">12%</td><td>0.2 of 3</td><td>1.5 of 4</td></tr>
+      <tr class="mine"><td>4 Planning together</td><td class="amount" style="--v:1">47%</td><td>1.1 of 3</td><td>2.7 of 4</td></tr>
+    </tbody>
+  </table></div>
+  <p>The 95% intervals are 9% to 15% for planning alone and 42% to 51% for planning together. In 215 battles only one of the two won, and 195 times it was the team. The blind patrol keeps more soldiers alive only because it avoids the fight until time runs out.</p>
+</section>
+<section class="chapter" id="limits">
+  <h2>What is still weak</h2>
+  <ul class="bullets">
+    <li>The team still loses more battles than it wins, three against four.</li>
+    <li>Stage 4 adds several things at once: shared sightings, one target, reserved tiles, help for the wounded and safer routes. These results don't show which of them helps most.</li>
+    <li>The battles are similar. There are only two different maps, and the raiders neither plan nor work together.</li>
+  </ul>
+  <p><a href="https://github.com/TedXpro/AI-Game-Studio/blob/main/02_goap_tactical_squad/notebooks/02_goap_squad_guide.ipynb">The notebook</a> explains the maths behind the routes, and <a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/02_goap_tactical_squad">the code</a> contains the live version for Windows.</p>
+</section>
+</div>
+</div>
 </main>
+<footer class="foot"><div>
+  <p>Built by Yohannes Woldeyes</p>
+  <span><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a><a href="https://github.com/TedXpro/AI-Game-Studio">All code and results</a></span>
+</div></footer>
 <script type="module" src="js/squad/watch.js"></script>
+<script type="module" src="js/squad/trial.js"></script>
+<script type="module" src="js/guide/guide.js"></script>
 </body>
 </html>

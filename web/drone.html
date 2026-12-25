@@ -5,30 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Race the trained drone</title>
 <meta name="description" content="Fly against a neural network that taught itself to collect gold and avoid mines.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23f2b84b'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f8f7f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23a87b2b'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/studio.css">
+<link rel="stylesheet" href="css/guide.css">
 <link rel="stylesheet" href="css/drone.css">
 </head>
 <body>
-<nav class="top" aria-label="Site"><a href="index.html">AI Game Studio</a><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/01_rl_raycast_arena">Code and results</a></nav>
+<nav class="site" aria-label="Site">
+  <a href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 8 2 14l3-6-3-6z"/></svg>AI Game Studio</a>
+  <div><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/01_rl_raycast_arena">Code</a><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a></div>
+</nav>
 <main>
 <h1>Race a drone that taught itself to fly</h1>
-<p class="lead">Collect more gold than the other pilot without hitting a wall or a mine. Fly with the arrow keys or W, A and D.</p>
+<p class="lead">Collect more gold than the other pilot without hitting a wall or a mine. Fly with the arrow keys or W, A and D. Below the game, you can read <a href="#game">how it works</a>.</p>
 <div class="bar">
   <fieldset class="choices" id="rival-choice">
     <legend>Fly against</legend>
-    <button type="button" data-value="1" aria-pressed="false">1 Untrained</button>
-    <button type="button" data-value="2" aria-pressed="false">2 Novice</button>
-    <button type="button" data-value="3" aria-pressed="false">3 Skilled</button>
-    <button type="button" data-value="4" aria-pressed="true">4 Champion</button>
-    <button type="button" data-value="rules" aria-pressed="false">Hand-written rules</button>
+    <div class="options">
+      <button type="button" data-value="1" aria-pressed="false">1 Untrained</button>
+      <button type="button" data-value="2" aria-pressed="false">2 Novice</button>
+      <button type="button" data-value="3" aria-pressed="false">3 Skilled</button>
+      <button type="button" data-value="4" aria-pressed="true">4 Champion</button>
+      <button type="button" data-value="rules" aria-pressed="false">Hand-written rules</button>
+    </div>
   </fieldset>
   <button type="button" class="main" id="next">Next room</button>
 </div>
 <p class="status" id="status" role="status">Loading the drone.</p>
 <div class="race">
   <figure>
-    <canvas id="player-arena" width="800" height="600" role="img" aria-label="Your arena"></canvas>
+    <canvas class="arena" id="player-arena" width="800" height="600" role="img" aria-label="Your arena"></canvas>
     <figcaption><span>You</span><b id="player-score"></b></figcaption>
     <div class="pads">
       <span><button type="button" data-control="left" aria-label="Turn left">↺</button>
@@ -37,16 +47,136 @@
     </div>
   </figure>
   <figure>
-    <canvas id="rival-arena" width="800" height="600" role="img" aria-label="The other pilot's arena"></canvas>
+    <canvas class="arena" id="rival-arena" width="800" height="600" role="img" aria-label="The other pilot's arena"></canvas>
     <figcaption><span>Other pilot</span><b id="rival-score"></b></figcaption>
   </figure>
 </div>
-<section class="story">
-  <div><h2>What it sees</h2><p>The lines are the drone's only senses: 32 distance rays, plus its own speed and the direction of the nearest gold. It never sees the whole room.</p></div>
-  <div><h2>How it learned</h2><p>By trial and error over 1,200 runs, with points for gold and a penalty for crashing. The four stages are snapshots from that training.</p></div>
-  <div><h2>How good it is</h2><p>In 500 rooms it had never seen, the champion collected 14.5 gold per run and survived 60% of them. The hand-written rules collected 14.0 and survived 90%: about equal in points, but the rules fly more carefully.</p></div>
+<div class="guide">
+<nav class="contents" aria-label="How it works">
+  <p>How it works</p>
+  <ol><li><a href="#game">The game</a></li><li><a href="#senses">What it senses</a></li><li><a href="#choice">How it chooses</a></li><li><a href="#training">How it learned</a></li><li><a href="#results">How good it is</a></li><li><a href="#limits">What is still weak</a></li></ol>
+</nav>
+<div>
+<section class="chapter" id="game">
+  <h2>The game</h2>
+  <p>Every flight takes place in a new room with five drifting mines and three pieces of gold. As soon as the drone collects a piece, another one appears somewhere else. A flight ends after 1,000 ticks, which are 33 seconds here, or at the first touch of a wall or a mine.</p>
+  <p>The drone has momentum. It only accelerates in the direction its nose points, and it keeps sliding while it turns. Flying well means turning early and leaving enough room to stop.</p>
+  <dl class="facts">
+    <div><dt>Room</dt><dd>800 × 600</dd></div>
+    <div><dt>Longest flight</dt><dd>1,000 ticks</dd></div>
+    <div><dt>Numbers it senses</dt><dd>133</dd></div>
+    <div><dt>Moves to choose from</dt><dd>6</dd></div>
+  </dl>
 </section>
+<section class="chapter" id="senses">
+  <h2>What it senses</h2>
+  <p>The drone never sees the room from above, as you do. It has 32 rays, spread evenly around its nose, that reach up to 350 units. Each ray reports the first thing it hits and how close that is. Everything behind that first hit stays hidden.</p>
+  <figure class="plate live">
+    <div class="bar"><h3>Inside the champion</h3><button type="button" id="inside-toggle">Pause</button></div>
+    <div class="cockpit">
+      <canvas class="arena" id="inside-arena" width="800" height="600" role="img" aria-label="The champion flying in slow motion with its 32 rays"></canvas>
+      <div>
+        <p class="label">Its 32 rays, with the nose in the middle</p>
+        <div class="readings">
+          <ul><li>Wall</li><li>Mine</li><li>Gold</li><li>Approach</li></ul>
+          <canvas id="inside-senses" width="320" height="80" role="img" aria-label="Current readings of the rays"></canvas>
+        </div>
+        <p class="label">Its six moves</p>
+        <ul class="moves" id="inside-moves"></ul>
+        <p class="quiet">It expects about <b id="inside-points">0</b> more points from here.</p>
+      </div>
+    </div>
+    <figcaption>The champion in slow motion. Every column of the grid is one ray: the stronger the color, the closer the thing it hit. In the last row, red means that something comes closer and blue that it moves away. The bars compare the six moves, and the longest one is chosen.</figcaption>
+  </figure>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">Numbers</th><th scope="col">What they tell the drone</th></tr></thead>
+    <tbody>
+      <tr><td>96</td><td>How close each ray's wall, mine or gold is. Every ray has one number for each of the three.</td></tr>
+      <tr><td>32</td><td>How fast the wall or mine in front of each ray comes closer or moves away</td></tr>
+      <tr><td>5</td><td>Its own speed forwards and sideways, and the direction and distance of the nearest gold</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section class="chapter" id="choice">
+  <h2>How it chooses</h2>
+  <p>The 133 numbers go through a small neural network with 48,967 adjustable weights. For each of the six moves, it estimates how many points the drone will still collect if it makes that move now. Points that come soon count more than points that come late.</p>
+  <figure class="plate">
+    <ol class="flow">
+      <li><b>133 senses</b><span>Rays, speeds and the nearest gold</span></li>
+      <li><b>2 × 160 neurons</b><span>Two layers that find useful patterns in the senses</span></li>
+      <li class="pair"><div><b>The situation</b><span>1 number: how good is it to be here?</span></div><div><b>The moves</b><span>6 numbers: which move is better than the others?</span></div></li>
+      <li><b>6 scores</b><span>Situation plus move. The highest score wins and is kept for two ticks.</span></li>
+    </ol>
+    <figcaption>The split in the middle is called a dueling network. Right in front of a wall every move is bad. The network can learn that once for the situation, and doesn't have to learn it six times.</figcaption>
+  </figure>
+</section>
+<section class="chapter" id="training">
+  <h2>How it learned</h2>
+  <p>Nobody showed the drone how to fly. It only received points and had to find out by trial and error what brings them. This is called reinforcement learning, and the method used here is Double DQN.</p>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">What happens</th><th scope="col">Points</th></tr></thead>
+    <tbody>
+      <tr><td>Collecting a piece of gold</td><td>+12</td></tr>
+      <tr><td>Touching a wall or a mine</td><td>−35</td></tr>
+      <tr><td>Every unit closer to the nearest gold</td><td>+0.05</td></tr>
+      <tr><td>Flying within 52 units of a wall or a mine</td><td>up to −0.30 per tick</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="plate">
+    <ol class="flow">
+      <li><b>Fly</b><span>At first every move is random. Over the first 100,000 ticks, the share of random moves drops to 2%.</span></li>
+      <li><b>Remember</b><span>What it sensed, did and gained goes into a memory with room for 200,000 moments.</span></li>
+      <li><b>Learn</b><span>Every four ticks, it draws 64 random memories and corrects its estimates a little.</span></li>
+      <li><b>Follow slowly</b><span>A second copy of the network trails behind and judges what comes next.</span></li>
+    </ol>
+    <p class="again"><span>1,200 flights</span></p>
+  </figure>
+  <h3>What an estimate is corrected towards</h3>
+  <p class="formula">target = r<sub>1</sub> + γ r<sub>2</sub> + … + γ<sup>5</sup> r<sub>6</sub> + γ<sup>6</sup> · Q<sub>slow</sub>(later situation, best move there)</p>
+  <p>These are the points of the next six ticks, plus what the rest of the flight seems to be worth. The factor γ is 0.98 and makes early points count more. The current network picks the best next move, and the slow copy says what that move is worth. With only one network, the drone would tend to believe its own lucky guesses.</p>
+  <h3>Gold per flight during the training</h3>
+  <figure class="plate">
+    <div data-chart="drone-gold"></div>
+    <figcaption>After every 50 training flights, the drone made 30 test flights without random moves. The result still jumps late in the training. The champion is therefore the version that earned the most points, saved after flight 1,150. The whole training covered 870,000 ticks and took about 50 minutes on a laptop processor.</figcaption>
+  </figure>
+  <h3>The mistake that held it back</h3>
+  <p>The first version chose a new move at every tick and stopped improving at 10 to 11 pieces of gold, however long it trained. A single tick hardly changes a flight, so the best and the second-best move had almost the same score: typically 0.05 apart, on scores around 41. Errors that small are easy to make, and one of them can steer into a mine.</p>
+  <p>Keeping each choice for two ticks and learning from six ticks at once made the choices matter. The champion went from 10.6 to 14.5 pieces of gold per flight, and from surviving 25% of its flights to 60%.</p>
+</section>
+<section class="chapter" id="results">
+  <h2>How good it is</h2>
+  <p>Every pilot flew through the same 500 rooms, none of which were used to choose the champion. The hand-written rules get exactly the same 133 numbers as the network.</p>
+  <div class="sheet"><table>
+    <thead><tr><th scope="col">Pilot</th><th scope="col">Gold per flight</th><th scope="col">Hit a mine</th><th scope="col">Survived</th></tr></thead>
+    <tbody>
+      <tr><td>Random moves</td><td class="amount" style="--v:.014">0.2</td><td>31%</td><td>0%</td></tr>
+      <tr><td>1 Untrained</td><td class="amount" style="--v:0">0.0</td><td>78%</td><td>3%</td></tr>
+      <tr><td>2 Novice</td><td class="amount" style="--v:.372">5.4</td><td>88%</td><td>11%</td></tr>
+      <tr><td>3 Skilled</td><td class="amount" style="--v:.572">8.3</td><td>58%</td><td>42%</td></tr>
+      <tr class="mine"><td>4 Champion</td><td class="amount" style="--v:1">14.5</td><td>39%</td><td>60%</td></tr>
+      <tr><td>Hand-written rules</td><td class="amount" style="--v:.966">14.0</td><td>10%</td><td>90%</td></tr>
+    </tbody>
+  </table></div>
+  <p>In gold, the champion and the rules are level: the difference is 0.5 pieces, with a 95% interval from −0.1 to +1.1. They fly differently, though. The champion collects faster and takes more risks, the rules are far more careful.</p>
+</section>
+<section class="chapter" id="limits">
+  <h2>What is still weak</h2>
+  <ul class="bullets">
+    <li>Mines remain its main problem. 39% of its flights end at one.</li>
+    <li>It has almost no memory. A mine that no ray can see at the moment doesn't exist for the drone.</li>
+    <li>Progress is bumpy. The champion is the best of 24 saved versions, and the last one scored lower again.</li>
+  </ul>
+  <p><a href="https://github.com/TedXpro/AI-Game-Studio/blob/main/01_rl_raycast_arena/notebooks/01_rl_arena_guide.ipynb">The notebook</a> goes deeper into the maths, and <a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/01_rl_raycast_arena">the code</a> can train a new drone from zero.</p>
+</section>
+</div>
+</div>
 </main>
+<footer class="foot"><div>
+  <p>Built by Yohannes Woldeyes</p>
+  <span><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a><a href="https://github.com/TedXpro/AI-Game-Studio">All code and results</a></span>
+</div></footer>
 <script type="module" src="js/drone/race.js"></script>
+<script type="module" src="js/drone/inside.js"></script>
+<script type="module" src="js/guide/guide.js"></script>
 </body>
 </html>

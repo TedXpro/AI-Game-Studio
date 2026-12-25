@@ -2,6 +2,7 @@
  * @file Lets the trained drone fly on the start page, without any controls.
  */
 
+import { COLORS } from "../shared/colors.js";
 import { loadJson, loadWeights } from "../shared/load.js";
 import { Arena } from "./arena.js";
 import { capture, drawArena } from "./draw.js";
@@ -42,7 +43,7 @@ function frame(time) {
   waiting = Math.min(waiting + ((time - lastTime) / 1000) * TICKS_PER_SECOND, 3);
   lastTime = time;
   for (; waiting >= 1; waiting -= 1) tick();
-  drawArena(canvas, arena, { before, share: waiting, color: "#58b8f0", rays: sensors.rays });
+  drawArena(canvas, arena, { before, share: waiting, color: COLORS.sky, rays: sensors.rays });
   if (!still.matches) requestAnimationFrame(frame);
 }
 

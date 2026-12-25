@@ -1,0 +1,12 @@
+.scene { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 32px clamp(32px, 5vw, 80px); align-items: center; }
+.scene .lead { margin: 20px 0 28px; }
+.scene .bay {
+  display: block; overflow: hidden; aspect-ratio: 8 / 4.16; border: 1px solid rgb(197 160 89 / .7); border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  background: linear-gradient(rgb(255 246 224 / .4), rgb(255 246 224 / .4)), url(../img/plain.webp) 50% 50% / cover;
+}
+.scene img { width: 100%; height: 100%; object-fit: cover; }
+.case small { display: block; font-size: 14px; font-weight: 400; color: var(--quiet); }
+.solution { margin-top: 20px; }
+.solution p { margin-top: 6px; }
+
+@media (max-width: 900px) { .scene { grid-template-columns: minmax(0, 1fr); } }

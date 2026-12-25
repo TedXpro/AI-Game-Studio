@@ -4,6 +4,7 @@
 
 import { connectChoices, connectStageKeys, loadJson } from "../shared/load.js";
 import { drawBattle, ROLES } from "./draw.js";
+import { toWords } from "./words.js";
 
 const TICKS_PER_SECOND = 6;
 const find = (selector) => document.querySelector(selector);
@@ -11,12 +12,6 @@ const canvas = find("#battle");
 const slider = find("#time");
 const playButton = find("#play");
 const view = { replay: null, battle: null, stage: 4, seed: 0, time: 0, playing: false, shown: -1 };
-
-/** Turns names like "TakeCover -> FireFromCover" into "Take cover, then fire from cover". */
-function toWords(text) {
-  const plain = text.replaceAll(" -> ", ", then ").replace(/(?<=[a-z])([A-Z])/g, " $1").toLowerCase();
-  return plain.charAt(0).toUpperCase() + plain.slice(1);
-}
 
 /** Lists what each member of the squad wants and plans at a tick. */
 function describeCrew(tick) {

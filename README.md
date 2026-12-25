@@ -4,7 +4,7 @@
 
 Five small games whose characters learn, plan or talk for themselves. Each one takes a different approach to artificial intelligence, is written from first principles, and is measured against a fair opponent.
 
-**[Play them in the browser](https://tedxpro.github.io/AI-Game-Studio/)**
+**[Play them in the browser and see how each AI works](https://tedxpro.github.io/AI-Game-Studio/)**
 
 | 01: a drone that learned to fly by trial and error | 02: a squad that plans its own attack |
 | :-: | :-: |
