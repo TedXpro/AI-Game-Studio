@@ -5,23 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Race the trained drone</title>
 <meta name="description" content="Fly against a neural network that taught itself to collect gold and avoid mines.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23f2b84b'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0e0e11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23d9b563'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/studio.css">
 <link rel="stylesheet" href="css/drone.css">
 </head>
 <body>
-<nav class="top" aria-label="Site"><a href="index.html">AI Game Studio</a><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/01_rl_raycast_arena">Code and results</a></nav>
+<nav class="site" aria-label="Site">
+  <a href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 8 2 14l3-6-3-6z"/></svg>AI Game Studio</a>
+  <div><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/01_rl_raycast_arena">Code</a><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a></div>
+</nav>
 <main>
 <h1>Race a drone that taught itself to fly</h1>
 <p class="lead">Collect more gold than the other pilot without hitting a wall or a mine. Fly with the arrow keys or W, A and D.</p>
 <div class="bar">
   <fieldset class="choices" id="rival-choice">
     <legend>Fly against</legend>
-    <button type="button" data-value="1" aria-pressed="false">1 Untrained</button>
-    <button type="button" data-value="2" aria-pressed="false">2 Novice</button>
-    <button type="button" data-value="3" aria-pressed="false">3 Skilled</button>
-    <button type="button" data-value="4" aria-pressed="true">4 Champion</button>
-    <button type="button" data-value="rules" aria-pressed="false">Hand-written rules</button>
+    <div class="options">
+      <button type="button" data-value="1" aria-pressed="false">1 Untrained</button>
+      <button type="button" data-value="2" aria-pressed="false">2 Novice</button>
+      <button type="button" data-value="3" aria-pressed="false">3 Skilled</button>
+      <button type="button" data-value="4" aria-pressed="true">4 Champion</button>
+      <button type="button" data-value="rules" aria-pressed="false">Hand-written rules</button>
+    </div>
   </fieldset>
   <button type="button" class="main" id="next">Next room</button>
 </div>
@@ -47,6 +56,10 @@
   <div><h2>How good it is</h2><p>In 500 rooms it had never seen, the champion collected 14.5 gold per run and survived 60% of them. The hand-written rules collected 14.0 and survived 90%: about equal in points, but the rules fly more carefully.</p></div>
 </section>
 </main>
+<footer class="foot"><div>
+  <p>Built by Yohannes Woldeyes</p>
+  <span><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a><a href="https://github.com/TedXpro/AI-Game-Studio">All code and results</a></span>
+</div></footer>
 <script type="module" src="js/drone/race.js"></script>
 </body>
 </html>

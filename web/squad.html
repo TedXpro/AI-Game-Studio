@@ -5,22 +5,31 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Watch a squad plan its attack</title>
 <meta name="description" content="Replays of a squad whose members plan their own actions, recorded from the C++ engine.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23f2b84b'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0e0e11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23d9b563'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/studio.css">
 <link rel="stylesheet" href="css/squad.css">
 </head>
 <body>
-<nav class="top" aria-label="Site"><a href="index.html">AI Game Studio</a><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/02_goap_tactical_squad">Code and results</a></nav>
+<nav class="site" aria-label="Site">
+  <a href="index.html"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 8 2 14l3-6-3-6z"/></svg>AI Game Studio</a>
+  <div><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/02_goap_tactical_squad">Code</a><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a></div>
+</nav>
 <main>
 <h1>A squad that plans its own attack</h1>
 <p class="lead">Three soldiers face four raiders. Nobody scripts their moves: each one works out a plan from its goal and the situation. Compare the four stages in the same battle.</p>
 <div class="bar">
   <fieldset class="choices" id="stage">
     <legend>Stage</legend>
-    <button type="button" data-value="1" aria-pressed="false">1 Blind patrol</button>
-    <button type="button" data-value="2" aria-pressed="false">2 Direct rush</button>
-    <button type="button" data-value="3" aria-pressed="false">3 Planning alone</button>
-    <button type="button" data-value="4" aria-pressed="true">4 Planning together</button>
+    <div class="options">
+      <button type="button" data-value="1" aria-pressed="false">1 Blind patrol</button>
+      <button type="button" data-value="2" aria-pressed="false">2 Direct rush</button>
+      <button type="button" data-value="3" aria-pressed="false">3 Planning alone</button>
+      <button type="button" data-value="4" aria-pressed="true">4 Planning together</button>
+    </div>
   </fieldset>
   <select id="seed" aria-label="Battle"></select>
 </div>
@@ -28,7 +37,7 @@
 <div class="field">
   <div>
     <canvas id="battle" width="672" height="432" role="img" aria-label="Battlefield seen from above"></canvas>
-    <div class="bar">
+    <div class="bar replay">
       <button type="button" class="main" id="play">Play</button>
       <input class="scrub" type="range" id="time" min="0" value="0" aria-label="Time in the battle">
       <label><input type="checkbox" id="danger" checked> Danger</label>
@@ -42,12 +51,16 @@
     <span>Blind patrol</span><i style="width:0%"></i><b>0%</b>
     <span>Direct rush</span><i style="width:0%"></i><b>0%</b>
     <span>Planning alone</span><i style="width:24.9%"></i><b>12%</b>
-    <span>Planning together</span><i style="width:100%"></i><b>47%</b>
+    <span>Planning together</span><i class="mine" style="width:100%"></i><b>47%</b>
   </div></div>
-  <div><h2>What changes at stage 4</h2><p>The soldiers share what they see, agree on one target, marked with a yellow frame, and take different ways around it. The red areas are where raiders can shoot, and routes avoid them.</p></div>
+  <div><h2>What changes at stage 4</h2><p>The soldiers share what they see, agree on one target, marked with a gold frame, and take different ways around it. The red areas are where raiders can shoot, and routes avoid them.</p></div>
   <div><h2>These are recordings</h2><p>The game itself is written in C++ and runs on Windows. This page replays battles exactly as the engine fought them, tick by tick.</p></div>
 </section>
 </main>
+<footer class="foot"><div>
+  <p>Built by Yohannes Woldeyes</p>
+  <span><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a><a href="https://github.com/TedXpro/AI-Game-Studio">All code and results</a></span>
+</div></footer>
 <script type="module" src="js/squad/watch.js"></script>
 </body>
 </html>

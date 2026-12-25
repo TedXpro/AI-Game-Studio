@@ -1,10 +1,16 @@
-:root { --accent: var(--mint); }
-.field { display: grid; gap: 1.2rem; grid-template-columns: minmax(0, 1fr) 270px; align-items: start; }
-.crew { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
-.crew li { border-left: 4px solid var(--who); padding-left: .8rem; min-height: 5.6em; }
-.crew .fallen { opacity: .5; }
-.crew small { display: block; color: var(--quiet); font-size: .88rem; }
-.scrub { flex: 1 1 200px; accent-color: var(--accent); min-height: 44px; }
-.tally { display: grid; grid-template-columns: max-content 1fr max-content; gap: .4rem .8rem; align-items: center; font-size: .92rem; }
-.tally i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--mint); min-width: 2px; }
-@media (max-width: 860px) { .field { grid-template-columns: 1fr; } }
+.field { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr) 280px; align-items: start; }
+.crew { display: grid; gap: 14px; }
+.crew li { min-height: 6.2em; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--who); border-radius: 4px; background: var(--panel); }
+.crew b { font: 600 22px/1.1 var(--story); }
+.crew small { display: block; margin-top: 4px; font-size: 14.5px; line-height: 1.45; color: var(--quiet); }
+.crew .fallen { opacity: .55; }
+.replay { align-items: center; margin-top: 14px; }
+.replay label { display: flex; gap: 8px; align-items: center; min-height: 46px; accent-color: var(--gold); }
+.scrub { flex: 1 1 200px; min-width: 0; min-height: 46px; accent-color: var(--gold); }
+.tally { display: grid; grid-template-columns: max-content 1fr max-content; gap: 10px 12px; align-items: center; margin-top: 16px; font-size: 15.5px; }
+.tally i { display: block; height: 14px; min-width: 3px; background: #8f887c; }
+.tally b { font: 600 21px/1 var(--story); font-variant-numeric: lining-nums; }
+.tally .mine { background: linear-gradient(100deg, #b98f43, #ead08f 38%, #c5a059 62%, #dcb96c); }
+.tally .mine + b { color: var(--leaf); }
+
+@media (max-width: 860px) { .field { grid-template-columns: minmax(0, 1fr); } }
