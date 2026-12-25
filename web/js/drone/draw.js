@@ -2,11 +2,13 @@
  * @file Draws one arena on a canvas.
  */
 
+import { COLORS } from "../shared/colors.js";
 import { ARENA } from "./arena.js";
 import { HIT } from "./sensors.js";
 
 const RAY_COLORS = {
-  [HIT.NONE]: "#ffffff10", [HIT.WALL]: "#9fb0c126", [HIT.HAZARD]: "#f4617a99", [HIT.CORE]: "#f2b84b99",
+  [HIT.NONE]: `${COLORS.ivory}12`, [HIT.WALL]: `${COLORS.ivory}2b`,
+  [HIT.HAZARD]: `${COLORS.red}99`, [HIT.CORE]: `${COLORS.gold}aa`,
 };
 
 /** Blends two points, so slow physics still looks smooth. */
@@ -18,6 +20,15 @@ function disc(ctx, [x, y], radius, color) {
   ctx.arc(x, y, radius, 0, 2 * Math.PI);
   ctx.fillStyle = color;
   ctx.fill();
+}
+
+/** Draws a mine as a thick ring that lies inside its radius. */
+function ring(ctx, [x, y], radius, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius - 3, 0, 2 * Math.PI);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 6;
+  ctx.stroke();
 }
 
 /** Draws the sensor rays from the drone to whatever they hit. */
@@ -43,7 +54,7 @@ function drawDrone(ctx, [x, y], heading, color, crashed) {
   ctx.lineTo(-6, 0);
   ctx.lineTo(-11, -11);
   ctx.closePath();
-  ctx.fillStyle = crashed ? "#9fb0c1" : color;
+  ctx.fillStyle = crashed ? COLORS.ash : color;
   ctx.fill();
   ctx.restore();
 }
@@ -73,16 +84,15 @@ export function drawArena(canvas, arena, { before, share, color, rays }) {
   const position = between(before.position, arena.position, share);
   if (rays) drawRays(ctx, position, rays);
   for (const core of arena.cores) {
-    disc(ctx, core, ARENA.coreRadius + 5, "#f2b84b33");
-    disc(ctx, core, ARENA.coreRadius, "#f2b84b");
+    disc(ctx, core, ARENA.coreRadius + 5, `${COLORS.gold}38`);
+    disc(ctx, core, ARENA.coreRadius, COLORS.gold);
   }
   arena.hazards.forEach((hazard, i) => {
     const at = between(before.hazards[i], hazard, share);
-    disc(ctx, at, ARENA.hazardRadius, "#f4617a");
-    disc(ctx, at, ARENA.hazardRadius - 6, "#0e151e");
+    ring(ctx, at, ARENA.hazardRadius, COLORS.red);
   });
   drawDrone(ctx, position, arena.heading, color, arena.crashed);
-  ctx.strokeStyle = "#5b6e82";
+  ctx.strokeStyle = COLORS.bronze;
   ctx.lineWidth = 4;
   ctx.strokeRect(2, 2, ARENA.width - 4, ARENA.height - 4);
 }

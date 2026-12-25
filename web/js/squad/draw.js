@@ -2,10 +2,12 @@
  * @file Draws one tick of a recorded battle on a canvas.
  */
 
+import { COLORS } from "../shared/colors.js";
+
 const TILE = 24;
 export const ROLES = [
-  { name: "Scout", color: "#58b8f0" }, { name: "Vanguard", color: "#9a9ffb" },
-  { name: "Medic", color: "#4fd0a0" }, { name: "Raider", color: "#f4617a" },
+  { name: "Scout", color: COLORS.sky }, { name: "Vanguard", color: COLORS.violet },
+  { name: "Medic", color: COLORS.mint }, { name: "Raider", color: COLORS.red },
 ];
 const center = (tile) => (tile + 0.5) * TILE;
 
@@ -15,11 +17,11 @@ function drawGround(ctx, replay, battle, tick, showDanger) {
     const x = (i % replay.width) * TILE;
     const y = Math.floor(i / replay.width) * TILE;
     const wall = battle.walls[i] === "1";
-    ctx.fillStyle = wall ? "#40505f" : "#16202b";
+    ctx.fillStyle = wall ? COLORS.stone : COLORS.floor;
     ctx.fillRect(x, y, wall ? TILE : TILE - 1, wall ? TILE : TILE - 1);
     const danger = Number(tick.threat[i]);
     if (showDanger && danger > 0 && !wall) {
-      ctx.fillStyle = `rgba(244, 97, 122, ${danger * 0.045})`;
+      ctx.fillStyle = `rgba(232, 104, 126, ${danger * 0.028})`;
       ctx.fillRect(x, y, TILE - 1, TILE - 1);
     }
   }
@@ -29,7 +31,7 @@ function drawGround(ctx, replay, battle, tick, showDanger) {
 function drawSupplies(ctx, battle, tick) {
   battle.supplies.forEach(([x, y, medkit], i) => {
     if (tick.supplies[i] !== "1") return;
-    ctx.fillStyle = medkit ? "#4fd0a0" : "#f2b84b";
+    ctx.fillStyle = medkit ? COLORS.mint : COLORS.gold;
     if (medkit) {
       ctx.fillRect(center(x) - 7, center(y) - 2, 14, 4);
       ctx.fillRect(center(x) - 2, center(y) - 7, 4, 14);
@@ -62,13 +64,13 @@ function drawSoldier(ctx, unit, before, share, [id, role, maxHealth], focus) {
   ctx.fillStyle = ROLES[role].color;
   ctx.fill();
   if (id === focus) {
-    ctx.strokeStyle = "#f2b84b";
+    ctx.strokeStyle = COLORS.gold;
     ctx.lineWidth = 2;
     ctx.strokeRect(x - 12, y - 12, 24, 24);
   }
-  ctx.fillStyle = "#0b1017";
+  ctx.fillStyle = COLORS.night;
   ctx.fillRect(x - 11, y - 16, 22, 4);
-  ctx.fillStyle = "#e8edf3";
+  ctx.fillStyle = COLORS.ivory;
   ctx.fillRect(x - 11, y - 16, (22 * unit[2]) / maxHealth, 4);
 }
 
@@ -78,7 +80,7 @@ function drawShots(ctx, shots) {
     ctx.beginPath();
     ctx.moveTo(center(x0), center(y0));
     ctx.lineTo(center(x1), center(y1));
-    ctx.strokeStyle = healing ? "#4fd0a0" : "#ffe08a";
+    ctx.strokeStyle = healing ? COLORS.mint : COLORS.spark;
     ctx.lineWidth = 2;
     ctx.stroke();
   }
@@ -106,8 +108,7 @@ export function drawBattle(canvas, replay, battle, time, show) {
   const ctx = canvas.getContext("2d");
   const scale = width / (replay.width * TILE);
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
-  ctx.fillStyle = "#0e151e";
-  ctx.fillRect(0, 0, replay.width * TILE, replay.height * TILE);
+  ctx.clearRect(0, 0, replay.width * TILE, replay.height * TILE);
   drawGround(ctx, replay, battle, tick, show.danger);
   drawSupplies(ctx, battle, tick);
   if (show.routes) {

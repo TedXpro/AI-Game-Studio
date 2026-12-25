@@ -2,11 +2,12 @@
  * @file Draws the hunting arena on a canvas.
  */
 
+import { COLORS } from "../shared/colors.js";
 import { RULES } from "./arena.js";
 
-const RUNNER = "#58b8f0";
-const HUNTER = "#f4617a";
-const GOLD = "#f2b84b";
+const RUNNER = COLORS.sky;
+const HUNTER = COLORS.red;
+const GOLD = COLORS.gold;
 const TRAIL_LENGTH = 26;
 
 const between = (a, b, share) => [a[0] + (b[0] - a[0]) * share, a[1] + (b[1] - a[1]) * share];
@@ -17,6 +18,12 @@ function disc(ctx, [x, y], radius, color) {
   ctx.arc(x, y, radius, 0, 2 * Math.PI);
   ctx.fillStyle = color;
   ctx.fill();
+}
+
+/** Draws a stone pillar with a bronze edge. */
+function drawPillar(ctx, center, radius) {
+  disc(ctx, center, radius, COLORS.bronze);
+  disc(ctx, center, radius - 0.07, COLORS.stone);
 }
 
 /** Draws where a character has just been. */
@@ -48,10 +55,10 @@ function drawHunter(ctx, [x, y], [vx, vy]) {
 
 /** Draws the runner and a ring that shows how far the dash has recharged. */
 function drawRunner(ctx, position, charge, caught) {
-  disc(ctx, position, RULES.bodyRadius, caught ? "#9fb0c1" : RUNNER);
+  disc(ctx, position, RULES.bodyRadius, caught ? COLORS.ash : RUNNER);
   ctx.beginPath();
   ctx.arc(...position, RULES.bodyRadius + 0.32, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * charge);
-  ctx.strokeStyle = charge === 1 ? RUNNER : "#58b8f077";
+  ctx.strokeStyle = charge === 1 ? RUNNER : `${RUNNER}77`;
   ctx.lineWidth = 0.12;
   ctx.stroke();
 }
@@ -95,9 +102,9 @@ export function drawHunt(canvas, arena, before, share, trails) {
   const scale = width / RULES.width;
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.clearRect(0, 0, RULES.width, RULES.height);
-  arena.pillars.forEach(({ center, radius }) => disc(ctx, center, radius, "#2b3a4b"));
+  arena.pillars.forEach(({ center, radius }) => drawPillar(ctx, center, radius));
   arena.relics.forEach((relic) => {
-    disc(ctx, relic, RULES.relicRadius + 0.3, "#f2b84b33");
+    disc(ctx, relic, RULES.relicRadius + 0.3, `${GOLD}38`);
     disc(ctx, relic, RULES.relicRadius, GOLD);
   });
   trails.points.forEach((points, i) => drawTrail(ctx, points, i === 0 ? RUNNER : HUNTER));
