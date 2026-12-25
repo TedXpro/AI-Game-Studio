@@ -2,6 +2,8 @@
  * @file Turns keys, a dragging finger or a held mouse button into a direction and a dash.
  */
 
+import { isOnScreen } from "../shared/load.js";
+
 const KEYS = {
   ArrowLeft: "left", ArrowRight: "right", ArrowUp: "up", ArrowDown: "down",
   a: "left", d: "right", w: "up", s: "down",
@@ -19,7 +21,7 @@ export class Controls {
     this.held = new Set();
     this.drag = null;
     this.dashWanted = false;
-    this.listenToKeys();
+    this.listenToKeys(canvas);
     this.listenToPointer(canvas);
     dashButton.addEventListener("pointerdown", (event) => {
       event.preventDefault();
@@ -35,10 +37,10 @@ export class Controls {
     this.dashWanted = false;
   }
 
-  /** Connects the arrow keys, WASD and the space bar. */
-  listenToKeys() {
+  /** Connects the arrow keys, WASD and the space bar while the arena is on screen. */
+  listenToKeys(canvas) {
     document.addEventListener("keydown", (event) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.ctrlKey || event.metaKey || event.altKey || !isOnScreen(canvas)) return;
       const name = KEYS[event.key.length === 1 ? event.key.toLowerCase() : event.key];
       const onButton = event.target.closest?.("button, a");
       if (name) this.held.add(name);

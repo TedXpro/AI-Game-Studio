@@ -1,5 +1,5 @@
 /**
- * @file Loads network weights and connects groups of choice buttons.
+ * @file Loads network weights, connects choice buttons and tells when a game has the keyboard.
  */
 
 /** Fetches a JSON file and explains a failure in words. */
@@ -38,4 +38,11 @@ export function connectStageKeys(group) {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     group.querySelector(`button[data-value="${CSS.escape(event.key)}"]`)?.click();
   });
+}
+
+/** Tells whether the middle of an arena is on screen. Below it, the arrow keys scroll the page. */
+export function isOnScreen(arena) {
+  const { top, bottom } = arena.getBoundingClientRect();
+  const middle = (top + bottom) / 2;
+  return middle > 0 && middle < window.innerHeight;
 }

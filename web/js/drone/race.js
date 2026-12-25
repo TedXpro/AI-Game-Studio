@@ -3,7 +3,7 @@
  */
 
 import { COLORS } from "../shared/colors.js";
-import { connectChoices, connectStageKeys, loadJson, loadWeights } from "../shared/load.js";
+import { connectChoices, connectStageKeys, isOnScreen, loadJson, loadWeights } from "../shared/load.js";
 import { Arena, ARENA } from "./arena.js";
 import { capture, drawArena } from "./draw.js";
 import { HumanPilot, NetworkPilot, RulePilot } from "./pilots.js";
@@ -120,7 +120,7 @@ function steer(control, pressed) {
 for (const [type, pressed] of [["keydown", true], ["keyup", false]]) {
   document.addEventListener(type, (event) => {
     const control = KEYS[event.key];
-    if (!control) return;
+    if (!control || (pressed && !isOnScreen(player.canvas))) return;
     event.preventDefault();
     steer(control, pressed);
   });
