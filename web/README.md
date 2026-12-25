@@ -17,6 +17,15 @@ npm start        # needs Python; then open http://localhost:8080
 npm test         # needs Node.js 22 or newer
 ```
 
+## Look
+
+The site shares the black marble, gold and typefaces of [the author's portfolio](https://yohannes-woldeyes.vercel.app/):
+
+* `css/studio.css` holds the colors, type and controls of every page; each page adds one small file of its own.
+* `js/shared/colors.js` holds the colors of everything drawn on a canvas.
+* The pictures in `img/games/` show the drone, the hunters and the squad as the games draw them. The board and the inn are drawings.
+* `fonts/` contains Cinzel, Cormorant Garamond and Plus Jakarta Sans under the SIL Open Font License, with a copy of each license.
+
 ## How we know the browser versions are right
 
 The Python and C# versions are the originals. Each one exports recorded situations together with its own results, and the tests here repeat them:

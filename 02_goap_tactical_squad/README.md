@@ -4,6 +4,8 @@ A real-time squad simulation in **Modern C++20** with zero external dependencies
 
 ![Stage 4 squad winning a battle, with live goals, plans and A* paths](../docs/media/02_squad_goap.gif)
 
+**[Watch its battles in the browser](https://tedxpro.github.io/AI-Game-Studio/squad.html)**
+
 ---
 
 ## Results
