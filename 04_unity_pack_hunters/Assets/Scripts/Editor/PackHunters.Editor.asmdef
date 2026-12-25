@@ -1,0 +1,5 @@
+{
+    "name": "PackHunters.Editor",
+    "rootNamespace": "PackHunters.Editor",
+    "includePlatforms": ["Editor"]
+}
