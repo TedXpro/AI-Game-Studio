@@ -4,7 +4,7 @@ You collect relics in an arena while three hunters close in. You are faster than
 
 ![The same round twice: ordinary chasers trail behind the runner, the trained pack corners it within seconds](../docs/media/04_pack_hunters.gif)
 
-**[Play it in the browser](https://tedxpro.github.io/AI-Game-Studio/hunt.html)**
+**[Play it in the browser](https://tedxpro.github.io/AI-Game-Studio/hunt.html)** or [in 3D with Unity](#play-it-in-3d)
 
 ---
 
@@ -29,7 +29,7 @@ The [**notebook**](./notebooks/04_pack_hunters_guide.ipynb) explains the learnin
 
 ## Quick Start
 
-You need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and nothing else.
+Tests and training need the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) and nothing else.
 
 ```bash
 cd 04_unity_pack_hunters
@@ -47,6 +47,25 @@ dotnet run -c Release --project tools/Trainer -- --rounds 1000 --out training \
 dotnet run -c Release --project tools/Trainer -- --out my_training
 ```
 
+## Play It in 3D
+
+![A round in the Unity version: three hunters close in while thin lines show which moves their network prefers](../docs/media/04_unity_view.gif)
+
+1. Install Unity **6000.7.1f1** with Windows build support. The free Personal licence is enough.
+2. Add the folder `04_unity_pack_hunters` in Unity Hub and open it.
+3. Open `Assets/Scenes/Arena.unity` and press **Play**, or choose **Pack Hunters > Build for Windows** to create `Build/PackHunters.exe`.
+
+| Key | Function |
+| :--- | :--- |
+| **Arrows** or **WASD** | Move |
+| **Space** | Short dash, which has to recharge |
+| **`1`–`4`** | Choose the pack: untrained, novice, skilled or champion |
+| **T** | Show or hide the lines with the moves the network prefers |
+| **Tab** | Let the hand-written runner play; new rounds start by themselves |
+| **R** / **Enter** | New arena / next arena after a round |
+
+The scene file is empty: the code in [`View`](./Assets/Scripts/View) creates all objects, materials, effects and sounds when the game starts.
+
 ---
 
 ## How It Works
@@ -55,15 +74,17 @@ dotnet run -c Release --project tools/Trainer -- --out my_training
 * **Learning from scratch** ([`PpoLearner.cs`](./tools/Trainer/PpoLearner.cs)): PPO with generalized advantage estimation. Network, gradients and the Adam optimizer are plain C#, without a machine learning library. A test compares the gradients with numerical derivatives.
 * **Shared reward** ([`Rewards.cs`](./tools/Trainer/Rewards.cs)): a catch pays every hunter the same, so blocking the way is worth as much as the final touch.
 * **Moving targets** ([`Opponents.cs`](./tools/Trainer/Opponents.cs)): the runner learns at the same time, and both sides also face older versions of each other and hand-written opponents.
-* **One set of rules everywhere**: the trainer, the tests and the comparison share one game core without any graphics. It targets .NET Standard 2.1 so that Unity can use the same files; a Unity version is in progress. Recorded steps check the browser version against this core.
+* **One set of rules everywhere**: the trainer, the tests and the comparison share one game core without any graphics. It targets .NET Standard 2.1, so Unity uses the very same files. Recorded steps check the browser version against this core.
 
 ```text
 04_unity_pack_hunters/
 ├── Assets/
-│   ├── Resources/Packs/    # Trained networks of stages 1 to 4 and of the runner
-│   └── Scripts/Core/
-│       ├── Sim/            # Arena, movement, relics and rules
-│       └── Ai/             # Senses, network and hand-written opponents
+│   ├── Resources/          # Trained networks and the shader of the 3D view
+│   └── Scripts/
+│       ├── Core/Sim/       # Arena, movement, relics and rules
+│       ├── Core/Ai/        # Senses, network and hand-written opponents
+│       ├── View/           # 3D game for Unity: camera, figures, effects, sound
+│       └── Editor/         # Builds the Windows version
 ├── tools/
 │   ├── Core/               # Builds the core for .NET Standard 2.1, which Unity uses
 │   ├── Trainer/            # PPO, self-play, comparison and recordings
