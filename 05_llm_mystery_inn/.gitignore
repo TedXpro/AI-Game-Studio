@@ -1,0 +1,3 @@
+# Replies remembered between runs of the evaluation
+results/*.tmp.json
+results/*.partial
