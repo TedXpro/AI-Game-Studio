@@ -5,29 +5,73 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Game Studio</title>
 <meta name="description" content="Small games whose characters learned or planned their behaviour, playable in the browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23f2b84b'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0e0e11">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M15 8 2 14l3-6-3-6z' fill='%23d9b563'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/cormorant-garamond-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/studio.css">
 <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
-<nav class="top" aria-label="Site"><span>AI Game Studio</span><a href="https://github.com/TedXpro/AI-Game-Studio">Code and results</a></nav>
+<nav class="site" aria-label="Site">
+  <a href="index.html" aria-current="page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M15 8 2 14l3-6-3-6z"/></svg>AI Game Studio</a>
+  <div><a href="https://github.com/TedXpro/AI-Game-Studio">Code</a><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a></div>
+</nav>
 <main>
-<header class="hero">
-  <canvas id="hero" width="800" height="600" role="img" aria-label="The trained drone collecting gold"></canvas>
+<header class="opening">
   <div>
     <h1>Games whose characters think for themselves</h1>
     <p class="lead">You are watching a small neural network fly live in your browser. It learned by trial and error, and nobody told it the rules.</p>
-    <p><a class="go" href="drone.html">Race it</a></p>
+    <a class="button" href="drone.html">Race it</a>
   </div>
+  <canvas id="hero" width="800" height="600" role="img" aria-label="The trained drone collecting gold"></canvas>
 </header>
-<ul class="games">
-  <li><a href="drone.html"><h2>Raycast Survival Arena</h2></a><p>Collect gold and avoid mines against a drone trained with deep reinforcement learning.</p><small>Python, PyTorch</small></li>
-  <li><a href="quoridor.html"><h2>AlphaZero Quoridor</h2></a><p>Race and build walls against an AI that learned the board game by playing itself.</p><small>Python, PyTorch</small></li>
-  <li><a href="hunt.html"><h2>Pack Hunters</h2></a><p>Outrun three hunters that learned to cut you off as a team. All three share one small network.</p><small>C#</small></li>
-  <li><a href="squad.html"><h2>Tactical Squad</h2></a><p>Watch three soldiers plan, take cover and heal each other in battles against raiders.</p><small>C++20</small></li>
+<h2 class="shelf-title">Play them here</h2>
+<ul class="niches">
+  <li class="niche wide">
+    <span class="bay"><img src="img/games/drone.webp" width="1100" height="572" alt="" loading="lazy"></span>
+    <h3><a href="drone.html">Raycast Survival Arena</a></h3>
+    <p class="made">Reinforcement learning in Python and PyTorch</p>
+    <p>Collect gold and avoid mines in a race against a drone that taught itself to fly.</p>
+    <p class="proof">14.5 gold per flight in 500 rooms it had never seen</p>
+  </li>
+  <li class="niche">
+    <span class="bay"><img src="img/games/quoridor.svg" width="400" height="450" alt="" loading="lazy"></span>
+    <h3><a href="quoridor.html">AlphaZero Quoridor</a></h3>
+    <p class="made">Self-play and tree search in Python and PyTorch</p>
+    <p>Race and build walls against an AI that learned the board game by playing itself.</p>
+    <p class="proof">Strongest of nine players after 28,000 games</p>
+  </li>
+  <li class="niche">
+    <span class="bay"><img src="img/games/hunt.webp" width="720" height="810" alt="" loading="lazy"></span>
+    <h3><a href="hunt.html">Pack Hunters</a></h3>
+    <p class="made">Multi-agent learning in C#, without a library</p>
+    <p>Outrun three hunters that learned to cut you off as a team. All three share one small network.</p>
+    <p class="proof">Caught a scripted runner in all 1,000 unseen arenas</p>
+  </li>
+  <li class="niche wide">
+    <span class="bay"><img src="img/games/squad.webp" width="1100" height="572" alt="" loading="lazy"></span>
+    <h3><a href="squad.html">Tactical Squad</a></h3>
+    <p class="made">Action planning in C++20, without a library</p>
+    <p>Watch three soldiers plan, take cover and heal each other in battles against raiders.</p>
+    <p class="proof">Teamwork raises their wins from 12% to 47%</p>
+  </li>
 </ul>
-<p class="more">The fifth game needs a language model on your own computer: in <a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/05_llm_mystery_inn">Mystery at the Grey Heron</a> you question four witnesses in your own words, and one of them is lying.</p>
+<section class="guest">
+  <span class="bay"><img src="img/games/inn.svg" width="800" height="416" alt="The four witnesses behind the counter of the inn" loading="lazy"></span>
+  <div>
+    <h2>Mystery at the Grey Heron</h2>
+    <p>The fifth game runs a language model on your own computer. You question four witnesses in your own words, and one of them is lying.</p>
+    <p class="proof">All 600 answers in 20 test cases kept the secret</p>
+    <p><a href="https://github.com/TedXpro/AI-Game-Studio/tree/main/05_llm_mystery_inn">How it works and how to run it</a></p>
+  </div>
+</section>
 </main>
+<footer class="foot"><div>
+  <p>Built by Yohannes Woldeyes</p>
+  <span><a href="https://yohannes-woldeyes.vercel.app/">Portfolio</a><a href="https://github.com/TedXpro/AI-Game-Studio">All code and results</a></span>
+</div></footer>
 <script type="module" src="js/drone/hero.js"></script>
 </body>
 </html>
