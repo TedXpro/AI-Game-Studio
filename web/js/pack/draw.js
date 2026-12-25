@@ -104,7 +104,7 @@ export function drawHunt(canvas, arena, before, share, trails) {
   ctx.clearRect(0, 0, RULES.width, RULES.height);
   arena.pillars.forEach(({ center, radius }) => drawPillar(ctx, center, radius));
   arena.relics.forEach((relic) => {
-    disc(ctx, relic, RULES.relicRadius + 0.3, `${GOLD}38`);
+    disc(ctx, relic, RULES.relicRadius + 0.08, COLORS.bronze);
     disc(ctx, relic, RULES.relicRadius, GOLD);
   });
   trails.points.forEach((points, i) => drawTrail(ctx, points, i === 0 ? RUNNER : HUNTER));

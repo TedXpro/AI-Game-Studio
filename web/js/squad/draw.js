@@ -6,7 +6,7 @@ import { COLORS } from "../shared/colors.js";
 
 const TILE = 24;
 export const ROLES = [
-  { name: "Scout", color: COLORS.sky }, { name: "Vanguard", color: COLORS.violet },
+  { name: "Scout", color: COLORS.sky }, { name: "Vanguard", color: COLORS.plum },
   { name: "Medic", color: COLORS.mint }, { name: "Raider", color: COLORS.red },
 ];
 const center = (tile) => (tile + 0.5) * TILE;
@@ -21,7 +21,7 @@ function drawGround(ctx, replay, battle, tick, showDanger) {
     ctx.fillRect(x, y, wall ? TILE : TILE - 1, wall ? TILE : TILE - 1);
     const danger = Number(tick.threat[i]);
     if (showDanger && danger > 0 && !wall) {
-      ctx.fillStyle = `rgba(232, 104, 126, ${danger * 0.028})`;
+      ctx.fillStyle = `rgba(196, 61, 47, ${danger * 0.034})`;
       ctx.fillRect(x, y, TILE - 1, TILE - 1);
     }
   }
@@ -54,24 +54,42 @@ function drawRoute(ctx, unit, color) {
   ctx.setLineDash([]);
 }
 
+/** Draws a squad member as a disc with an initial and a raider as a diamond. */
+function drawFigure(ctx, x, y, { name, color }) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  if (name === "Raider") {
+    ctx.moveTo(x, y - 10);
+    ctx.lineTo(x + 10, y);
+    ctx.lineTo(x, y + 10);
+    ctx.lineTo(x - 10, y);
+    ctx.fill();
+    return;
+  }
+  ctx.arc(x, y, 9, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.fillStyle = COLORS.paper;
+  ctx.font = "700 11px 'Plus Jakarta Sans Variable', sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(name[0], x, y + 0.5);
+}
+
 /** Draws a soldier with a health bar, between the previous and the current tile. */
 function drawSoldier(ctx, unit, before, share, [id, role, maxHealth], focus) {
   if (unit[2] <= 0) return;
   const x = center(before[0] + (unit[0] - before[0]) * share);
   const y = center(before[1] + (unit[1] - before[1]) * share);
-  ctx.beginPath();
-  ctx.arc(x, y, 8, 0, 2 * Math.PI);
-  ctx.fillStyle = ROLES[role].color;
-  ctx.fill();
+  drawFigure(ctx, x, y, ROLES[role]);
   if (id === focus) {
-    ctx.strokeStyle = COLORS.gold;
+    ctx.strokeStyle = COLORS.bronze;
     ctx.lineWidth = 2;
-    ctx.strokeRect(x - 12, y - 12, 24, 24);
+    ctx.strokeRect(x - 13, y - 13, 26, 26);
   }
-  ctx.fillStyle = COLORS.night;
-  ctx.fillRect(x - 11, y - 16, 22, 4);
-  ctx.fillStyle = COLORS.ivory;
-  ctx.fillRect(x - 11, y - 16, (22 * unit[2]) / maxHealth, 4);
+  ctx.fillStyle = COLORS.faint;
+  ctx.fillRect(x - 11, y - 18, 22, 4);
+  ctx.fillStyle = COLORS.ink;
+  ctx.fillRect(x - 11, y - 18, (22 * unit[2]) / maxHealth, 4);
 }
 
 /** Draws shots and healing as lines. */

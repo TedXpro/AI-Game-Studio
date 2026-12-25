@@ -7,8 +7,8 @@ import { ARENA } from "./arena.js";
 import { HIT } from "./sensors.js";
 
 const RAY_COLORS = {
-  [HIT.NONE]: `${COLORS.ivory}12`, [HIT.WALL]: `${COLORS.ivory}2b`,
-  [HIT.HAZARD]: `${COLORS.red}99`, [HIT.CORE]: `${COLORS.gold}aa`,
+  [HIT.NONE]: `${COLORS.ink}1c`, [HIT.WALL]: `${COLORS.ink}48`,
+  [HIT.HAZARD]: `${COLORS.red}a6`, [HIT.CORE]: `${COLORS.bronze}c0`,
 };
 
 /** Blends two points, so slow physics still looks smooth. */
@@ -84,8 +84,8 @@ export function drawArena(canvas, arena, { before, share, color, rays }) {
   const position = between(before.position, arena.position, share);
   if (rays) drawRays(ctx, position, rays);
   for (const core of arena.cores) {
-    disc(ctx, core, ARENA.coreRadius + 5, `${COLORS.gold}38`);
-    disc(ctx, core, ARENA.coreRadius, COLORS.gold);
+    disc(ctx, core, ARENA.coreRadius, COLORS.bronze);
+    disc(ctx, core, ARENA.coreRadius - 2, COLORS.gold);
   }
   arena.hazards.forEach((hazard, i) => {
     const at = between(before.hazards[i], hazard, share);
