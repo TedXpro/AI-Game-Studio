@@ -28,6 +28,7 @@ The site shares the white marble, gold and typefaces of [the author's portfolio]
 * `css/guide.css` holds the diagrams, tables and charts of the explanations.
 * `js/shared/colors.js` holds the colors of everything drawn on a canvas.
 * The pictures in `img/games/` show the drone, the hunters and the squad as the games draw them. The board and the inn are drawings.
+* The pictures in `img/share/` appear when a page is shared in a chat or found in a search. The portfolio's `tools/make_share.py` draws them. The code after `?v=` in each page comes from the picture, so a new picture needs a new code; a test checks it.
 * `fonts/` contains Cinzel, Cormorant Garamond and Plus Jakarta Sans under the SIL Open Font License, with a copy of each license.
 
 ## How we know the browser versions are right
